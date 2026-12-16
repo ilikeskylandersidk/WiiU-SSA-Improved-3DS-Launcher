@@ -1,6 +1,6 @@
 # Changes to the 3DS games
 
-The launcher downloads tsapZ's ready-made 3DS ports by itself. This folder holds our changes to them, for people who
+The launcher downloads tsapZ's ready-made 3DS ports by itself. This folder holds my changes to them, for people who
 want to build the games themselves:
 
 - **A full portal menu** that opens by itself when the game asks for a Skylander, or with Select + Start. It lists

@@ -46,7 +46,7 @@ Spyro's Adventure runs from the **Wii U** game, and the five 3DS games get a set
 
 ## Why this version exists
 
-- **We prefer Toys for Bob's Spyro's Adventure.** The Wii U version was made by Toys for Bob, the studio that created
+- **I prefer Toys for Bob's Spyro's Adventure.** The Wii U version was made by Toys for Bob, the studio that created
   Skylanders. The Xbox 360 version, which the original launcher uses, is a port by XPEC.
 - **The 3DS side needed more.** At the time of writing (December 2026), the original launcher has no settings screen
   for the 3DS games. Their portal is a simple list of your own figure files, and does not save progress to them. Here
@@ -78,12 +78,12 @@ It is based on Core of Light 0.7.0-beta.2.
 | The five 3DS games | your own European cartridges; the launcher downloads tsapZ's ports |
 
 The new 3DS portal menu and some 3DS settings, such as 60 FPS and 5x and 6x resolution, only work in a 3DS game built
-with our changes. The code and steps are in [`3ds`](3ds/README.md). In tsapZ's ready-made 3DS ports, those settings do
+with my changes. The code and steps are in [`3ds`](3ds/README.md). In tsapZ's ready-made 3DS ports, those settings do
 nothing.
 
 ## Spyro's Adventure: get the translation mod
 
-**We strongly recommend Emanuel's translation mod.** The Wii U game is in Japanese only, and the mod adds English and
+**I strongly recommend Emanuel's translation mod.** The Wii U game is in Japanese only, and the mod adds English and
 nine more languages, with voices and text. The port is built with it.
 
 **It is worth having even if you only want English.** It is more than a translation: it also has much sharper text
