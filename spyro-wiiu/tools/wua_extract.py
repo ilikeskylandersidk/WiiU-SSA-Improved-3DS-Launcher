@@ -1,7 +1,7 @@
 """Extract a Cemu ZArchive (.wua) file.
 
 Usage:
-    py -I tools/wua_extract.py <archive.wua> <output folder> [--all]
+    py tools/wua_extract.py <archive.wua> <output folder> [--all]
 
 By default, leftovers from the original decryption (encrypted *.app / *.h3
 files, the CDecrypt tool and its DLLs) are skipped because the game already

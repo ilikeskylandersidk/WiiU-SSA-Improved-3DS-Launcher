@@ -32,7 +32,7 @@ It has to be the **Japanese Wii U** version. Discs or files from the Wii, Xbox 3
 
      ```
      py -m pip install zstandard
-     py -I tools\wua_extract.py "C:\path\to\your game.wua" game\extracted
+     py tools\wua_extract.py "C:\path\to\your game.wua" game\extracted
      ```
    - **From an extracted folder:** copy `code`, `content` and `meta` into `game\extracted\0005000010142d00_v0`.
 
