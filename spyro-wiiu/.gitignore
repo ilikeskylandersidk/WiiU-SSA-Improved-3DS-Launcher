@@ -1,0 +1,29 @@
+# Game files are copyrighted: NEVER commit them, in any form.
+game/
+mods/
+PolishRussianVoices/
+reference/
+build/
+*.wua
+*.wud
+*.wux
+*.rpx
+*.rpl
+*.app
+*.h3
+*.tmd
+*.tik
+*.cert
+*.bfma
+*.btsnd
+*.sky
+*.dump
+*.dmp
+
+# The player's own figures and settings
+figures/
+figures_debug/
+settings.toml
+
+__pycache__/
+*.pyc

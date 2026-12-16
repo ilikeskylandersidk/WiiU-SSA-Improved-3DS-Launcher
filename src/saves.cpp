@@ -9,6 +9,7 @@
 #include "games.h"
 #include "platform.h"
 #include "profiles.h"
+#include "wiiu_spyro.h"
 
 namespace coreoflight {
 namespace fs = std::filesystem;
@@ -104,6 +105,17 @@ int SaveFolderNumber(const std::string& name) {
 std::vector<SaveSlot> ListSaves(const Profile& p, const fs::path& exe) {
   std::vector<SaveSlot> slots;
   std::error_code ec;
+  if (IsSpyroPort(exe)) {
+    SaveSlot s;
+    s.folder = PortSaveDir(p, exe);
+    s.name = "Wii U save";
+    // The port has no header file: a path where none is.
+    s.header = WithPathSuffix(s.folder, ".header");
+    s.written = NewestFile(s.folder);
+    s.port = true;
+    if (s.written) slots.push_back(std::move(s));
+    return slots;
+  }
   for (fs::directory_iterator title(UserData(p, exe) / kProfileFolder, ec), end; title != end; title.increment(ec)) {
     if (ec) break;
     if (!title->is_directory(ec)) continue;

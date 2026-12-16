@@ -1,5 +1,8 @@
 #include "ds3_games.h"
 
+#include "ds3_icon.h"
+#include "ds3_settings.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cstring>
@@ -18,6 +21,11 @@ namespace fs = std::filesystem;
 namespace {
 
 constexpr uint32_t kMedia = 0x200;  // the 3DS's media unit: offsets and sizes in its headers count these
+#ifdef _WIN32
+#define DS3_EXE ".exe"
+#else
+#define DS3_EXE ""
+#endif
 constexpr char kRepo[] = "3dsrecomp";
 constexpr char kTagPrefix[] = "skylanders-";  // its tags: skylanders-0.1.0-beta.1
 
@@ -108,16 +116,16 @@ constexpr const char* kSetupFiles[] = {"exheader.bin", "code.bin", "romfs.bin", 
 
 const std::vector<Ds3Game>& Ds3Games() {
   static const std::vector<Ds3Game> games = {
-      {"ASP", "Spyro's Adventure", "Spyro's Adventure", 2011, "000400000004c000", "skylanders-3ds-ssa-windows", "ssa.exe",
+      {"ASP", "Spyro's Adventure", "Spyro's Adventure", 2011, "000400000004c000", "skylanders-3ds-ssa-windows", "ssa" DS3_EXE,
        "Skylanders Spyros Adventure 3DS"},
-      {"AG6", "Giants", "Giants", 2012, "00040000000a3500", "skylanders-3ds-giants-windows", "giants.exe",
+      {"AG6", "Giants", "Giants", 2012, "00040000000a3500", "skylanders-3ds-giants-windows", "giants" DS3_EXE,
        "Skylanders Giants 3DS"},
-      {"BSF", "Swap Force", "Swap Force", 2013, "00040000000e7f00", "skylanders-3ds-sf-windows", "sf.exe",
+      {"BSF", "Swap Force", "Swap Force", 2013, "00040000000e7f00", "skylanders-3ds-sf-windows", "sf" DS3_EXE,
        "Skylanders Swap Force 3DS"},
-      {"BS9", "Trap Team", "Trap Team", 2014, "000400000013be00", "skylanders-3ds-tt-windows", "tt.exe",
+      {"BS9", "Trap Team", "Trap Team", 2014, "000400000013be00", "skylanders-3ds-tt-windows", "tt" DS3_EXE,
        "Skylanders Trap Team 3DS"},
       {"BL5", "SuperChargers Racing", "SuperChargers Racing", 2015, "000400000016ae00", "skylanders-3ds-scr-windows",
-       "scr.exe", "Skylanders SuperChargers Racing 3DS"},
+       "scr" DS3_EXE, "Skylanders SuperChargers Racing 3DS"},
   };
   return games;
 }
@@ -181,8 +189,10 @@ std::optional<Ds3Dump> ReadDs3Dump(const fs::path& file) {
 std::vector<Ds3Dump> FindDs3Dumps(const fs::path& folder) {
   std::vector<Ds3Dump> found;
   std::error_code ec;
-  if (folder.empty() || !fs::is_directory(folder, ec)) return found;
-  fs::recursive_directory_iterator it(folder, fs::directory_options::skip_permission_denied, ec);
+  fs::recursive_directory_iterator it;
+  if (!folder.empty() && fs::is_directory(folder, ec)) {
+    it = fs::recursive_directory_iterator(folder, fs::directory_options::skip_permission_denied, ec);
+  }
   const fs::recursive_directory_iterator end;
   while (!ec && it != end) {
     if (it.depth() >= 2) it.disable_recursion_pending();
@@ -208,6 +218,20 @@ std::vector<Ds3Dump> FindDs3Dumps(const fs::path& folder) {
       it.pop(ec);
     }
   }
+  // A game that is set up plays without its dump (the Steam Deck folder comes with the game files only).
+  for (size_t i = 0; i < Ds3Games().size(); ++i) {
+    const Ds3Game& game = Ds3Games()[i];
+    if (std::any_of(found.begin(), found.end(), [&](const Ds3Dump& d) { return d.game == i && d.supported(); })) continue;
+    if (!Ds3SetUp(game) || InstalledDs3Version(game).empty()) continue;
+    Ds3Dump dump;
+    dump.file = Ds3PackageFolder(game) / "resources" / "game";
+    dump.game = i;
+    dump.region = 'P';
+    dump.title_id = game.title_id;
+    std::ifstream in(dump.file / "exefs" / "icon.bin", std::ios::binary);
+    dump.icon = SmdhIcon(std::vector<unsigned char>((std::istreambuf_iterator<char>(in)), {}));
+    found.push_back(std::move(dump));
+  }
   std::sort(found.begin(), found.end(), [](const Ds3Dump& a, const Ds3Dump& b) {
     return a.game != b.game ? a.game < b.game : a.region < b.region;
   });
@@ -216,10 +240,16 @@ std::vector<Ds3Dump> FindDs3Dumps(const fs::path& folder) {
 
 fs::path Ds3PackageFolder(const Ds3Game& game) { return GamesFolder() / "3DS" / game.folder; }
 
+fs::path Ds3OwnBuild(const Ds3Game& game) {
+  const fs::path own = SelfExePath().parent_path() / "3DS" / game.folder / game.exe;
+  std::error_code ec;
+  return fs::is_regular_file(own, ec) ? own : fs::path();
+}
+
 std::string InstalledDs3Version(const Ds3Game& game) {
   const fs::path dir = Ds3PackageFolder(game);
   std::error_code ec;
-  if (!fs::is_regular_file(dir / game.exe, ec)) return {};
+  if (!fs::is_regular_file(dir / game.exe, ec)) return Ds3OwnBuild(game).empty() ? "" : "?";
   std::ifstream in(dir / "version.txt");
   std::string line;
   std::getline(in, line);
@@ -261,7 +291,7 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
     std::string version;
     if (package) {
 #ifndef _WIN32
-      return fail(german ? "Die 3DS-Spiele gibt es bisher nur f\xC3\xBCr Windows." : "The 3DS games are Windows-only so far.");
+      return fail(german ? "F\xC3\xBCr Linux gibt es nur das Spiel, das neben dem Launcher liegt." : "On Linux there is only the game that came with this launcher.");
 #endif
       // --ds3_package_zip only with a scratch --install_dir: a test never writes the player's own install.
       fs::path zip = PathFromUtf8(ArgValue("--ds3_package_zip="));
@@ -378,8 +408,11 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
                            : "This dump isn't the European edition the game was made for.");
       }
       s->setting_up = true;
-      const fs::path exe = dest / game.exe, out = dest / "resources" / "game";
-      void* p = SpawnProcess(exe, {"--setup", PathUtf8(dump->file), "--out", PathUtf8(out)}, dest, true);
+      std::error_code ec;
+      const fs::path own = Ds3OwnBuild(game);
+      const fs::path exe = own.empty() ? dest / game.exe : own, out = dest / "resources" / "game";
+      fs::create_directories(out, ec);
+      void* p = SpawnProcess(exe, {"--setup", PathUtf8(dump->file), "--out", PathUtf8(out)}, exe.parent_path(), true);
       if (!p) return fail(german ? "Die Einrichtung lie\xC3\x9F sich nicht starten." : "The setup couldn't be started.");
       int64_t code = -1;
       while (IsProcessRunning(p, 200, &code)) {
@@ -399,6 +432,7 @@ void Ds3Install::Start(size_t index, const Ds3Dump* dump_ptr, bool package, bool
       }
       HubLog("3DS: " + name + " set up from " + PathUtf8(dump->file));
     }
+    SetDs3ExeIcon(dest / game.exe, dest / "resources" / "game" / "exefs" / "icon.bin");
     s->ok = true;
     s->message = name + (german ? " ist bereit." : " is ready.");
     s->done = true;
@@ -442,8 +476,10 @@ std::string Ds3NewestVersion() {
 void* StartDs3Game(const Ds3Dump& dump, bool german, std::string& error) {
   const Ds3Game& game = Ds3Games()[dump.game];
   const fs::path dir = Ds3PackageFolder(game), exe = dir / game.exe;
+  const fs::path own = Ds3OwnBuild(game);
+  const bool use_own = !own.empty();
   std::error_code ec;
-  if (!fs::is_regular_file(exe, ec)) {
+  if (!use_own && !fs::is_regular_file(exe, ec)) {
     error = german ? "Das Spiel ist noch nicht installiert (Y)." : "The game isn't installed yet (Y).";
     return nullptr;
   }
@@ -451,14 +487,25 @@ void* StartDs3Game(const Ds3Dump& dump, bool german, std::string& error) {
     error = german ? "Das Spiel ist noch nicht eingerichtet." : "The game isn't set up yet.";
     return nullptr;
   }
+  SetDs3ExeIcon(exe, dir / "resources" / "game" / "exefs" / "icon.bin");
   const fs::path saves = Ds3SaveFolder(game);
   fs::create_directories(saves, ec);
-  void* process = SpawnProcess(exe, {"--save-dir=" + PathUtf8(saves)}, dir);
+  EnsureDs3Settings(game);  // a first start with the sharp picture (ds3_settings.h)
+  // Our own build of the game (tools/install-game.ps1), if it is next to the launcher: it plays the installed game's
+  // files, and neither an update nor "Reinstall" of the package replaces it.
+  std::vector<std::string> args = {"--save-dir=" + PathUtf8(saves)};
+  if (use_own) {
+    args.push_back("--figures-dir=" + PathUtf8(MainFiguresDir()));  // the figures of all the games
+    args.push_back(PathUtf8(dir / "resources" / "game"));
+  }
+  // (console programs: their text window would show first, and the launcher would take it for the game's)
+  void* process = SpawnProcess(use_own ? own : exe, args, use_own ? own.parent_path() : dir, false, true);
   if (!process) {
     error = german ? "Das Spiel lie\xC3\x9F sich nicht starten." : "The game couldn't be started.";
     return nullptr;
   }
-  HubLog("3DS: started " + std::string(game.name_en) + " " + InstalledDs3Version(game) + ", saves in " + PathUtf8(saves));
+  HubLog("3DS: started " + std::string(game.name_en) + " " + (use_own ? std::string("(own build)") : InstalledDs3Version(game)) +
+         ", saves in " + PathUtf8(saves));
   return process;
 }
 

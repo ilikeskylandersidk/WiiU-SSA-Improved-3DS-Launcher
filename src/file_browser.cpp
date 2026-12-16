@@ -237,7 +237,8 @@ void FileBrowser::List(const fs::path& folder) {
                         folder});
   }
   // A folder with an unpacked disc can be taken as it is.
-  if (!folders_only_ && !for_backup_ && IsFile(folder / "default.xex")) {
+  if (!folders_only_ && !for_backup_ &&
+      (IsFile(folder / "default.xex") || IsFile(folder / "code" / "tfbGame_cafe.rpx"))) {
     entries_.push_back({Entry::Kind::kThisFolder,
                         german_ ? "Diesen Ordner einlesen (entpackte Disc)" : "Take this folder (an unpacked disc)",
                         folder});
@@ -261,7 +262,9 @@ void FileBrowser::List(const fs::path& folder) {
       const std::string ext = LowerAscii(PathUtf8(p.extension()));
       // An export of "Meine Daten exportieren" (data_transfer.h) instead of a disc in that mode; for the Wii U figures
       // Cemu's compressed Wii U games (.wua, wua_unpack.h, #166) next to the folders.
-      if (for_wiiu_ ? ext == ".wua" : ext == (for_backup_ ? ".zip" : ".iso") && !folders_only_) {
+      if (for_wiiu_ ? ext == ".wua"
+                    : !folders_only_ && (ext == (for_backup_ ? ".zip" : ".iso") ||
+                                         (!for_backup_ && !for_language_ && ext == ".wua"))) {
         isos.emplace_back(name, p);
       }
     }

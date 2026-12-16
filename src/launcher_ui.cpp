@@ -406,7 +406,7 @@ void LauncherUi::Refresh() {
   setups_.clear();
   installed_versions_.clear();
   for (size_t i = 0; i < AllGames().size(); ++i) {
-    setups_.push_back(FindSetup(AllGames()[i], launcher_dir_));
+    setups_.push_back(IsWiiuSpyro(AllGames()[i]) ? std::filesystem::path() : FindSetup(AllGames()[i], launcher_dir_));
     installed_versions_.push_back(i < found_.size() && !found_[i].exe.empty()
                                       ? InstalledVersion(AllGames()[i], found_[i].exe)
                                       : std::string());
@@ -740,6 +740,13 @@ void LauncherUi::GameRunning() {
 }
 
 void LauncherUi::AddDisc(const std::filesystem::path& disc) {
+  // The Wii U game goes to the Spyro card (wiiu_spyro.h), not to the Xbox 360 disc import.
+  if (LooksLikeWiiuGame(disc)) {
+    wiiu_spyro_.Start(disc, launcher_dir_);
+    error_ = "Checking your Wii U game (a .wua takes a few minutes to unpack) ...";
+    error_until_ = ImGui::GetTime() + 600.0;
+    return;
+  }
   // During the first-run setup a dropped disc is filled in there (its game's row) instead.
   if (setup_.is_open()) {
     setup_.AddDisc(disc);
@@ -1135,11 +1142,15 @@ void LauncherUi::DrawCard(size_t index, float x, float y, float w, float h, bool
         state_col = UpdateAvailable(index) ? kGold : Rgba(110, 220, 110);
         break;
       case DiscState::kOther:
-        state = german_ ? "Andere Disc-Version" : "Another disc version";
+        state = IsWiiuSpyro(AllGames()[index]) ? "Not the ported Wii U game"
+                : german_                      ? "Andere Disc-Version"
+                                               : "Another disc version";
         state_col = Rgba(240, 170, 60);
         break;
       case DiscState::kMissing:
-        state = german_ ? "Disc fehlt (rom\\default.xex)" : "Disc missing (rom\\default.xex)";
+        state = IsWiiuSpyro(AllGames()[index]) ? "Add your Wii U game"
+                : german_                      ? "Disc fehlt (rom\\default.xex)"
+                                               : "Disc missing (rom\\default.xex)";
         state_col = Rgba(240, 90, 90);
         break;
       default:
@@ -1816,6 +1827,14 @@ bool LauncherUi::Draw(float width, float height) {
   }
   const bool keep = DrawScreens(width, height);
   // What the figure import brought in (#34), over whatever screen is open.
+  if (std::string message; true) {
+    bool changed = false;
+    if (wiiu_spyro_.Finished(message, changed)) {
+      error_ = message;
+      error_until_ = ImGui::GetTime() + 8.0;
+      if (changed) Refresh();
+    }
+  }
   if (const std::string summary = figure_import_.TakeSummary(); !summary.empty()) {
     ShowToast((german_ ? "Imaginators-Figuren: " : "Imaginators figures: ") + summary, 12.0);
   }
@@ -1962,6 +1981,11 @@ void LauncherUi::UpdateTitleMusicExport() {
   std::error_code ec;
   if (std::filesystem::is_regular_file(TitleMusicFile(selected_), ec)) return;
   export_tried_[selected_] = true;
+  // The Wii U game can't write its own: the launcher takes it from the game's files.
+  if (IsWiiuSpyro(AllGames()[selected_])) {
+    StartSpyroMusicExport(f.rom, TitleMusicFile(selected_));
+    return;
+  }
   if (StartTitleMusicExport(selected_, f, &export_process_)) {
     export_game_ = selected_;
     export_since_ = ImGui::GetTime();
@@ -1981,12 +2005,29 @@ bool LauncherUi::DrawStarting(float width, float height) {
                    ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus |
                    ImGuiWindowFlags_NoNav);
   ImDrawList* dl = ImGui::GetWindowDrawList();
+  // A 3DS game: no background of its own, its icon instead.
+  const Ds3Dump* ds3 = ds3_process_ && ds3_screen_.started_dump().game < Ds3Games().size() ? &ds3_screen_.started_dump() : nullptr;
   DrawBackdrop(dl, width, height,
-               starting_game_ < background_art_.size() ? background_art_[starting_game_] : std::filesystem::path());
+               ds3 ? std::filesystem::path()
+               : starting_game_ < background_art_.size() ? background_art_[starting_game_] : std::filesystem::path());
   const Game& game = AllGames()[std::min(starting_game_, AllGames().size() - 1)];
-  const std::string title = german_ ? std::string(game.name_de) + " startet ..." : std::string(game.name_en) + " is starting ...";
+  // The Wii U port takes a moment longer to draw its first picture.
+  const std::string title =
+      ds3 ? std::string("Skylanders ") + (german_ ? Ds3Games()[ds3->game].name_de : Ds3Games()[ds3->game].name_en) +
+                (german_ ? " 3DS l\xC3\xA4" "dt ..." : " 3DS is loading...")
+      : IsWiiuSpyro(game) ? std::string(game.name_en) + (german_ ? " wartet ..." : " is waiting...")
+      : german_         ? std::string(game.name_de) + " startet ..."
+                        : std::string(game.name_en) + " is starting ...";
   Text(dl, bold_, 44 * u, {(width - TextWidth(bold_, 44 * u, title.c_str())) * 0.5f, height * 0.42f}, kGold,
        title.c_str());
+  if (ds3) {
+    const float side = 190 * u;
+    const ImVec2 a{(width - side) * 0.5f, height * 0.42f - side - 36 * u}, b{a.x + side, a.y + side};
+    const std::string key = "ds3:" + std::to_string(ds3->game) + ":" + (ds3->region ? ds3->region : '?');
+    if (const ImTextureID t = LoadTextureRgba(key, 48, 48, ds3->icon)) {
+      dl->AddImageRounded(t, a, b, {0, 0}, {1, 1}, IM_COL32_WHITE, 18 * u);
+    }
+  }
   // A ring of dots turning, so it doesn't look stuck.
   const ImVec2 c{width * 0.5f, height * 0.42f + 110 * u};
   const double t = ImGui::GetTime() - starting_since_;
@@ -2668,7 +2709,8 @@ void LauncherUi::ApplyReleases() {
   const std::string extension = kPortableExtension;
 #endif
   for (const Release& r : releases_) {
-    if (r.repo == "SkylandersCoreOfLight" && r.asset.ends_with(extension) && VersionLess(COREOFLIGHT_VERSION, r.version)) {
+    // This copy does not update itself: an official release would replace it and drop the Wii U game.
+    if (false && r.repo == "SkylandersCoreOfLight" && r.asset.ends_with(extension) && VersionLess(COREOFLIGHT_VERSION, r.version)) {
       hub_update_ = r;
     }
   }
@@ -3315,7 +3357,9 @@ bool LauncherUi::DrawScreens(float width, float height) {
       browser_.Draw(width, height);
       if (const std::filesystem::path chosen = browser_.TakeChosen(); !chosen.empty()) {
         // Imaginators' PS3 disc: its languages (TakeLanguageDisc), not a disc to unpack.
-        if (browse_for_language_ || IsImaginatorsPs3Disc(chosen)) {
+        if (LooksLikeWiiuGame(chosen)) {
+          AddDisc(chosen);
+        } else if (browse_for_language_ || IsImaginatorsPs3Disc(chosen)) {
           TakeLanguageDisc(chosen);
         } else {
           setup_.AddDisc(chosen);
@@ -3379,6 +3423,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
         } else {
           data_transfer_.StartImport(false);
         }
+      } else if (LooksLikeWiiuGame(chosen)) {
+        AddDisc(chosen);
       } else if (browse_for_language_ || IsImaginatorsPs3Disc(chosen)) {
         TakeLanguageDisc(chosen);
       } else if (!import_.running()) {
@@ -3417,6 +3463,8 @@ bool LauncherUi::DrawScreens(float width, float height) {
     if (void* p = ds3_screen_.TakeStartedProcess()) {
       started_ = p;
       ds3_process_ = true;
+      starting_ = true;  // the launch screen, as for the other games
+      starting_since_ = ImGui::GetTime();
       music_.Stop();  // the chosen card's title music would go on behind the game
     }
     return true;
@@ -3510,7 +3558,7 @@ bool LauncherUi::DrawScreens(float width, float height) {
       for (size_t i = 0; i < AllGames().size() && i < found_.size(); ++i) {
         if (found_[i].exe.empty()) continue;
         int saves = 0;
-        for (const SaveSlot& slot : ListSaves(ActiveProfile(), found_[i].exe)) saves += slot.options ? 0 : 1;
+        for (const SaveSlot& slot : ListSaves(ActiveProfile(), found_[i].exe)) saves += slot.options || slot.port ? 0 : 1;
         export_game_saves_[i] = saves;
       }
       export_game_row_ = 0;

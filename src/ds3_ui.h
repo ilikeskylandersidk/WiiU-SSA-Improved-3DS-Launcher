@@ -14,6 +14,7 @@
 
 #include "ds3_games.h"
 #include "file_browser.h"
+#include "settings_ui.h"
 
 struct ImFont;
 
@@ -30,6 +31,8 @@ class Ds3Screen {
   void Draw(float width, float height);
   // A game started from here: its process (launcher_ui.h waits for it as for a game); nullptr if none.
   void* TakeStartedProcess();
+  // The game it started last: its dump, whose name and icon the launch screen shows (launcher_ui.cpp DrawStarting).
+  const Ds3Dump& started_dump() const { return started_dump_; }
 
  private:
   struct Scan {
@@ -44,6 +47,7 @@ class Ds3Screen {
   Need NeedOf(const Ds3Dump& dump) const;
   void StartSelected();  // A
   void UpdateSelected();  // Y
+  void OpenSettings();    // Tab / Start: the chosen game's settings (ds3_settings.h)
   void TakeFolder(const std::filesystem::path& folder);
   void RefreshInstalled();
 
@@ -65,7 +69,10 @@ class Ds3Screen {
   Ds3Dump install_dump_;      // the dump the running install is for (its game)
   bool start_after_ = false;  // the install came from A: start the game once it worked
   FileBrowser browser_;       // X: the folder, with the pad
+  SettingsLoader settings_loader_;
+  SettingsScreen settings_;   // the chosen game's settings, over the cards
   void* started_ = nullptr;
+  Ds3Dump started_dump_;
   std::string message_;
   bool message_bad_ = false;
   double message_until_ = 0.0;

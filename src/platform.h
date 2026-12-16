@@ -72,9 +72,10 @@ bool ExtractArchive(const std::filesystem::path& archive_path, const std::filesy
                     std::string& error);
 
 // Subprocess handles: opaque void* matches games.h / launcher_ui.h across platforms
-// (HANDLE on Windows, heap PosixProcess* on POSIX).
+// (HANDLE on Windows, heap PosixProcess* on POSIX). no_window: nothing of it shows. no_console: its own windows do,
+// but no text window for a console program (Windows).
 void* SpawnProcess(const std::filesystem::path& exe, const std::vector<std::string>& args,
-                   const std::filesystem::path& cwd = {}, bool no_window = false);
+                   const std::filesystem::path& cwd = {}, bool no_window = false, bool no_console = false);
 bool IsProcessRunning(void* handle, uint32_t wait_ms = 0, int64_t* exit_code = nullptr);
 void TerminateAndCloseProcess(void*& handle);
 void CloseProcessHandle(void*& handle);

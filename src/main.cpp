@@ -1029,7 +1029,9 @@ int main(int argc, char* argv[]) {
   if (opts.test_crash) TriggerTestCrash();
 
   SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "0");
-  if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
+  // Sound is only the music: without a sound device the launcher works all the same.
+  if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) coreoflight::HubWarn(std::string("launcher: no sound: ") + SDL_GetError());
+  if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
     coreoflight::HubError(std::string("launcher: SDL_Init failed: ") + SDL_GetError());
     return 1;
   }

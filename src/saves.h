@@ -26,6 +26,9 @@ struct SaveSlot {
   uint64_t written = 0;          // its newest file, as a Windows file time
   bool options = false;          // the game's options (..._OPTIONS), not a game
   int number = 0;                // the slot as the game's screen counts it (SaveFolderNumber), 0 if none
+  // The Wii U port's whole save folder, one entry (wiiu_spyro.h). Not in the Xbox 360 layout, so
+  // exports and imports leave it alone.
+  bool port = false;
 };
 
 struct SaveCopy {

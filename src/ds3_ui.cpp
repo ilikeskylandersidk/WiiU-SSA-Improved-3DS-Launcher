@@ -1,5 +1,9 @@
 #include "ds3_ui.h"
 
+#include "ds3_icon.h"
+
+#include "ds3_settings.h"
+
 #include <algorithm>
 #include <cfloat>
 #include <cstdio>
@@ -82,6 +86,7 @@ void Ds3Screen::Init(ImFont* regular, ImFont* bold, bool german) {
   german_ = german;
   browser_.Init(regular, bold, german, true);
   browser_.SetFor3ds(true);
+  settings_.Init(regular, bold, german);
 }
 
 void Ds3Screen::Open() {
@@ -104,6 +109,8 @@ void Ds3Screen::RefreshInstalled() {
   for (const Ds3Game& g : Ds3Games()) {
     installed_.push_back(InstalledDs3Version(g));
     set_up_.push_back(!installed_.back().empty() && Ds3SetUp(g));
+    const std::filesystem::path dir = Ds3PackageFolder(g);  // (one installed before the launcher did this)
+    SetDs3ExeIcon(dir / g.exe, dir / "resources" / "game" / "exefs" / "icon.bin");
   }
 }
 
@@ -170,7 +177,7 @@ void Ds3Screen::StartSelected() {
   std::string error;
   if (void* p = StartDs3Game(d, german_, error)) {
     started_ = p;
-    Say(german_ ? "Das Spiel startet ..." : "The game is starting ...", false);
+    started_dump_ = d;
   } else {
     Say(error, true);
   }
@@ -190,7 +197,24 @@ void Ds3Screen::UpdateSelected() {
   install_.Start(d.game, &d, true, german_);
 }
 
+void Ds3Screen::OpenSettings() {
+  if (selected_ < 0 || size_t(selected_) >= dumps_.size()) return;
+  // The running game writes its own settings when it ends, over anything changed here.
+  if (busy_ || started_) {
+    Say(german_ ? "Beende zuerst das Spiel." : "Close the game first.", true);
+    return;
+  }
+  const Ds3Game& g = Ds3Games()[dumps_[size_t(selected_)].game];
+  EnsureDs3Settings(g);
+  settings_loader_.SetReady(Ds3SettingsPages(g));
+  settings_.Open(std::string(german_ ? g.name_de : g.name_en) + " (3DS)", &settings_loader_);
+}
+
 void Ds3Screen::Draw(float width, float height) {
+  if (settings_.is_open()) {
+    settings_.Draw(width, height);
+    return;
+  }
   // X: the launcher's folder browser on top (pad and keyboard); what it chose becomes the folder.
   if (browser_.is_open()) {
     browser_.Draw(width, height);
@@ -237,7 +261,7 @@ void Ds3Screen::Draw(float width, float height) {
         std::string error;
         if (void* p = StartDs3Game(install_dump_, german_, error)) {
           started_ = p;
-          Say(german_ ? "Das Spiel startet ..." : "The game is starting ...", false);
+          started_dump_ = install_dump_;
         } else {
           Say(error, true);
         }
@@ -254,7 +278,7 @@ void Ds3Screen::Draw(float width, float height) {
   const bool newer = !installed.empty() && installed != "?" && !newest.empty() && VersionLess(installed, newest);
   if (game < Ds3Games().size()) {
     const std::string line = installed.empty() ? (german_ ? "Noch nicht installiert" : "Not installed yet")
-                                               : (german_ ? "Version " : "Version ") + installed;
+                                               : installed == "?" ? (german_ ? "Installiert" : "Installed") : "Version " + installed;
     Text(dl, bold_, 20 * u, {width - 48 * u - TextWidth(bold_, 20 * u, line), 44 * u}, installed.empty() ? kGold : kDim, line);
     if (newer) {
       const std::string note = german_ ? newest + " ist da (Y)" : newest + " is out (Y)";
@@ -289,6 +313,7 @@ void Ds3Screen::Draw(float width, float height) {
   if (n > 0 && (once(ImGuiKey_Enter) || once(ImGuiKey_GamepadFaceDown))) StartSelected();
   if (n > 0 && (once(ImGuiKey_Y) || once(ImGuiKey_GamepadFaceUp))) UpdateSelected();
   if (once(ImGuiKey_X) || once(ImGuiKey_GamepadFaceLeft)) browser_.Open(folder_);
+  if (n > 0 && (once(ImGuiKey_Tab) || once(ImGuiKey_GamepadStart))) OpenSettings();
 
   // The cards: one per dump, its own icon, the game, the region, whether it can run.
   const float top = 178 * u, bar_top = height - 96 * u;
@@ -392,6 +417,9 @@ void Ds3Screen::Draw(float width, float height) {
   float hx = left;
   const float hy = height - 52 * u;
   if (n > 0) hx = Hint(dl, bold_, 22 * u, {hx, hy}, "A", Rgba(70, 160, 70), german_ ? "Starten" : "Play");
+  if (n > 0) {
+    hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Start", Rgba(80, 90, 140), german_ ? "Einstellungen" : "Settings", "Tab");
+  }
   if (n > 0 && !installed.empty()) {
     hx = Hint(dl, bold_, 22 * u, {hx, hy}, "Y", Rgba(220, 180, 40),
               newer ? (german_ ? "Aktualisieren" : "Update") : (german_ ? "Neu installieren" : "Reinstall"), "Y");

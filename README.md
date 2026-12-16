@@ -2,371 +2,143 @@
 
 <img src=".github/images/banner.png" alt="Skylanders: Core of Light" width="100%">
 
-<p>
-For Spyro's Adventure, Giants, Swap Force, Trap Team, SuperChargers and Imaginators, and the five 3DS games.<br>
-Native Windows ports, no emulator, made for a controller.
-</p>
-
-<p>
-<a href="https://github.com/tsapZ/SkylandersCoreOfLight/releases"><img src=".github/images/download.png" alt="Download for Windows" width="300" height="56"></a>
-</p>
-
-<p>
-<a href="https://github.com/tsapZ/SkylandersCoreOfLight/releases"><img src="https://img.shields.io/github/downloads/tsapZ/SkylandersCoreOfLight/total?label=downloads&labelColor=22315e&color=f2c14e" alt="Downloads"></a>
-<a href="https://github.com/tsapZ/SkylandersCoreOfLight/releases"><img src="https://img.shields.io/github/v/release/tsapZ/SkylandersCoreOfLight?include_prereleases&label=version&labelColor=22315e&color=f2c14e" alt="Latest version"></a>
-<a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues"><img src="https://img.shields.io/github/issues-raw/tsapZ/SkylandersCoreOfLight?label=open%20issues&labelColor=22315e&color=f2c14e" alt="Open issues"></a>
-<a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues?q=is%3Aissue%20state%3Aclosed"><img src="https://img.shields.io/github/issues-closed-raw/tsapZ/SkylandersCoreOfLight?label=closed%20issues&labelColor=22315e&color=f2c14e" alt="Closed issues"></a>
-<a href="https://github.com/tsapZ/SkylandersCoreOfLight/commits/main"><img src="https://img.shields.io/github/commit-activity/m/tsapZ/SkylandersCoreOfLight?label=commits&labelColor=22315e&color=f2c14e" alt="Commits per month"></a>
-</p>
-
-<p>
-<sub><a href="#screenshots">Screenshots</a> · <a href="#getting-started">Getting started</a> · <a href="#the-six-games">The games</a> · <a href="#controls">Controls</a> · <a href="#help">Help</a> · <a href="https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose">Report a problem</a></sub>
-</p>
+**A changed version of [Skylanders: Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight) by tsapZ.**<br>
+Spyro's Adventure runs from the **Wii U** game, and the five 3DS games get a settings screen of their own.
 
 </div>
 
-<br>
+> This is an unofficial fan project, and it is not the original launcher. Please report problems with this version
+> here, not to tsapZ. For the original, with ready-made downloads and the Xbox 360 version of Spyro's Adventure, go to
+> [tsapZ/SkylandersCoreOfLight](https://github.com/tsapZ/SkylandersCoreOfLight).
 
-> **Made for myself, with AI.** This is a personal project: I wanted to play my own Skylanders on PC, and I share it
-> in case someone else wants that too. Almost all of the code was written by Claude, an AI; I decided what to
-> build, tested it and played. More in [How it was made](#how-it-was-made).
+> **No game is included,** in any form: no game files, no translation files, no figures and no ready-made Spyro's
+> Adventure program (it would hold the game's own code). You need your own copies of the games.
 
-**One launcher for the six recompiled Xbox 360 Skylanders games, plus the five 3DS ones. It sets them up from
-your own discs, keeps them up to date and holds your figures, saves and achievements in one place.**
+## Why this version exists
 
-It's made for a controller, like a console's dashboard: pick a game, press **A**, and when the game
-asks for a Skylander, the portal menu opens by itself.
+- **We prefer Toys for Bob's Spyro's Adventure.** The Wii U version was made by Toys for Bob, the studio that created
+  Skylanders. The Xbox 360 version, which the original launcher uses, is a port by XPEC.
+- **The 3DS side needed more.** At the time of writing (December 2026), the original launcher has no settings screen
+  for the 3DS games. Their portal is a simple list of your own figure files, and does not save progress to them. Here
+  the launcher has full 3DS settings, and the games get a proper portal menu with every Skylander that saves progress.
+  The portal menu and some settings are changes to the games themselves, so they need a [build of your own](3ds/README.md).
 
-**What it does:**
+The 3DS games still need your own **European** copies, as in the original.
 
-- **Your real portal and figures work**, as on the console: plug in a Portal of Power and the games read your figures and save their progress on them. No figures? The portal menu holds every one, and both work together too.
-- **Sharper and smoother than the console:** up to 3x the console's 720p, 60 FPS and more, a settings menu in every game. On a Ryzen 5 5600 with a Radeon RX 6800 XT (32 GB RAM, Windows 11) all six hold 60 FPS at 2x (1440p); without the cap their hubs run at 87 to 142 FPS at 2x.
-- **Native Windows ports, not an emulator:** the games' code is recompiled for the PC. No game data comes with it; the launcher takes it from your own Xbox 360 discs.
-- **Everything in one place:** your figures, saves and achievements, with older versions to go back to.
+## What is different here
 
-> Unofficial fan project. Not affiliated with or endorsed by Activision, Toys for Bob or Vicarious
-> Visions. It ships no game data and no artwork: the pictures, texts and music it shows come from
-> your own discs.
+- **Spyro's Adventure is the Wii U game.** The card starts a PC port of the Wii U version, which came out only in
+  Japan, instead of the Xbox 360 one. No emulator is used. The port's code is in [`spyro-wiiu`](spyro-wiiu/README.md).
+- **Its language is picked in the launcher's settings,** not on a flag screen in the game.
+- **PlayStation buttons in Spyro's Adventure.** The game shows Cross, Circle, Square and Triangle. The other console
+  games normally show Xbox buttons.
+- **A settings screen for the 3DS games:** picture, layout, controls, sound and portal, before you start them.
+- **A proper portal menu in the 3DS games,** for builds made with the changes in [`3ds`](3ds/README.md).
+- **This copy does not update itself,** because an official update would replace the changes. The other games still
+  get their updates from tsapZ.
 
-<br>
+It is based on Core of Light 0.7.0-beta.2.
 
-## Screenshots
+## The games
 
-<img src=".github/images/screens/main.png" alt="The six games, one card each">
-
-<table>
-<tr>
-<td width="33%"><img src=".github/images/screens/figures.png" alt="The figure library"></td>
-<td width="33%"><img src=".github/images/screens/achievements.png" alt="Achievements"></td>
-<td width="33%"><img src=".github/images/screens/profiles.png" alt="Profiles"></td>
-</tr>
-<tr>
-<td align="center"><sub>Every figure, by game and element</sub></td>
-<td align="center"><sub>The achievements of all six</sub></td>
-<td align="center"><sub>Profiles</sub></td>
-</tr>
-<tr>
-<td width="33%"><img src=".github/images/screens/game_settings.png" alt="A game's settings"></td>
-<td width="33%"><img src=".github/images/screens/saves.png" alt="Saves and backups"></td>
-<td width="33%"><img src=".github/images/screens/game_settings_extras.png" alt="A game's Extras page"></td>
-</tr>
-<tr>
-<td align="center"><sub>A game's settings, before you start it</sub></td>
-<td align="center"><sub>Saves and their older versions</sub></td>
-<td align="center"><sub>Extras: a few cheats, hidden with one switch</sub></td>
-</tr>
-</table>
-
-<sub>The games' own artwork is left out of these pictures (the launcher's `--no_game_art`), so the
-cards, figures and achievements show plain placeholders. With your discs set up, each card has the
-game's logo and background, and every figure, hat and achievement its picture.</sub>
-
-<br>
-
-## Getting started
-
-1. Download `CoreOfLightSetup-<version>.exe` from the [Releases](https://github.com/tsapZ/SkylandersCoreOfLight/releases)
-   page and run it. It's about 3 MB and needs no admin rights.
-2. Start Core of Light. On the first start it asks for your language, then for your discs, as ISO
-   files or unpacked folders (one per game; it finds the others in the same folder by itself). It
-   says how much room each game needs, then downloads and installs them one after the other.
-3. Pick a game and press **A**.
-
-What you need:
-
-- Windows 10 or 11 (64-bit) and a graphics card with DirectX 12
-- your own Xbox 360 discs of the games, as ISOs or extracted folders; each game's page says which
-  disc it runs
-- a controller (Xbox or compatible); keyboard and mouse work too. A real Portal of Power is optional.
-
-The setup isn't signed, so Windows may say "Windows protected your PC": click **More info**, then
-**Run anyway**.
-
-**No setup wanted?** Each release also has `CoreOfLightPortable-<version>.zip`: unzip it anywhere
-and run `coreoflight.exe`. It updates itself from the next release's ZIP (keep `portable.txt` next
-to the exe), so launcher managers like Quiver can handle it too.
-
-Uninstalling goes through Windows' Apps list; it asks whether the games, your saves and your
-figures should go too.
-
-<br>
-
-## The six games
-
-| Game | Page | Story run (2026-12-07) | Played so far (me and players' reports) |
-|---|---|---|---|
-| **Spyro's Adventure** (2011) | [SSARecomp](https://github.com/tsapZ/SSARecomp) | 28 of 28 levels ok | finished by players, story and Heroic Challenges; two players up to the Lair of Kaos |
-| **Giants** (2012) | [GiantsRecomp](https://github.com/tsapZ/GiantsRecomp) | 24 of 24 | the intro and Chapter 1; real 5.1 sound |
-| **Swap Force** (2013) | [SwapForceRecomp](https://github.com/tsapZ/SwapForceRecomp) | 18 of 18 | the tutorial and Woodburrow; swappers, real USB portals |
-| **Trap Team** (2014) | [TrapTeamRecomp](https://github.com/tsapZ/TrapTeamRecomp) | 23 of 23 | Chapter 1 and the Academy, with traps and villains; Chapter 1 on a real Traptanium portal |
-| **SuperChargers** (2015) | [SuperChargersRecomp](https://github.com/tsapZ/SuperChargersRecomp) | 14 of 14 | the first level and the ship; all three European discs |
-| **Imaginators** (2016) | [ImaginatorsRecomp](https://github.com/tsapZ/ImaginatorsRecomp) | 13 of 13 | finished by a player; English, German or French from your PS3 disc |
-
-The story run is a script: after every bigger change it loads each story level from a copy of a real
-save and plays it for a while. It can't tell whether every quest and boss works to the end, so if
-you get further than the last column and something breaks, please tell me. If you've played far, [your save helps](https://github.com/tsapZ/SkylandersCoreOfLight/discussions/179): the test runs start from real saves. Each game runs on its
-own as well; the launcher just makes it easier. The [roadmap](docs/roadmap.md) says what's next; the
-[test status](TESTING.md) has the older full rounds (every level, every figure, the end credits).
-
-All six share one portal and one settings menu:
-
-- **60 FPS and more**, and **2x or 3x the console's resolution** with sharpening
-- **ultrawide**
-- **no portal needed:** a menu with every figure opens when the game asks; or a **real USB portal**
-- **figure backups:** a figure file is backed up before a game first saves over it, and the portal
-  menu puts an older version back
-- **quick swap** back to the Skylander you played before, with one button
-- **Extras:** no health loss and full gold, off by default, and *Show cheats* hides them all
-- **Discord status:** the game and the Skylander you play, on by default, F4 > Game turns it off
-
-<br>
-
-## The 3DS games
-
-The launcher also runs the five **3DS** Skylanders, recompiled for Windows: Spyro's Adventure, Giants, SWAP Force,
-Trap Team and SuperChargers Racing ([tsapZ/3dsrecomp](https://github.com/tsapZ/3dsrecomp/releases)).
-
-- **How:** press **3** (keyboard) or **R3** (controller) on the start screen. The 3DS screen installs a game and
-  sets it up from your own dump of the cartridge; nothing of the game comes with it.
-- **Folders:** the screen shows where it looks for dumps (your Downloads folder, or the portable folder in a
-  portable setup; **X** picks another) and where the games get installed (a `3DS` folder in the games folder).
-- **Which cartridges:** the European ones for now.
-- **The portal:** the 3DS games' infrared Portal of Power is emulated. The in-game menu's Portal page puts
-  figures on it, from the same figure folder the six games use.
-- **State:** early beta. They play with music and sound at full speed; less tested than the six Xbox 360 games.
-
-## What the launcher does
-
-### Your discs in, six games out
-
-Show it your discs once and it does the rest: checks each disc, unpacks it (or copies the unpacked
-folder) and installs the game, on any drive you like. **Y** in its file browser finds your discs
-(ISOs and unpacked folders) on your PC by itself. When a game has a new version, its card says so;
-*Update all* does every game in one go, and the launcher updates itself too. Saves, figures and
-settings stay.
-
-### One shelf for every figure
-
-Your figures live in one folder, shared by all six games like real figures next to the portal. The
-**figure library** shows every one you have, by game, with its level, gold, hat, upgrade tree and
-nickname. Mark the ones on your real shelf with "I own it"; there's a leaderboard too. Start on a
-figure resets it to a new toy (the old file stays as a backup) or deletes it. R3 (F on the
-keyboard) makes a figure a favourite, the same favourites as in the games' portal menu, with a
-Favourites tab of their own.
-
-### Like a console's dashboard
-
-**Profiles** work like Xbox accounts: each has its own saves, figures and achievements, and the
-games show its name. **Achievements** of every game sit in one list, with a platinum one when a
-game is done. While you play, the launcher hides and takes no input, so the controller only drives
-the game.
-
-### Everything else
-
-- **Saves with backups:** each save's earlier versions, and putting one back.
-- **Moving to a new PC:** *Export my data* puts all your saves, figures and settings into one ZIP,
-  *Import my data* takes it back without overwriting anything.
-- **Sharing a save:** *Share one game's saves* puts one game's saves (and your figures, if you like) into a ZIP
-  for a friend or your other PC. Importing it replaces that game's saves there, after asking; the ones it
-  replaces go into the backups first.
-- **Portable:** with the portable ZIP, all your data can live next to the launcher instead of in
-  Documents.
-- **Checked downloads:** every setup and launcher update is checked against the SHA-256 GitHub
-  keeps for it before it runs.
-- **Weaker graphics cards** (integrated graphics, the GTX cards and older Radeons) get their games
-  set up at 1x resolution instead of 2x; the game's settings still offer every resolution.
-- **Each game's settings** before you start it, the same pages as the game's own menu.
-- **The title music** of the chosen game, straight from its disc.
-- **Imaginators in English, German or French** from your PS3 disc (the European 360 disc only has
-  Spanish and Italian).
-- **SuperChargers in any of its six languages** from another Xbox 360 disc of the game that has it
-  (each European disc has two), even one of a build that can't run here itself.
-- **Wii U figures:** the Nintendo figures of the Wii U SuperChargers and Imaginators, from your own
-  Wii U game (extracted, or Cemu's compressed .wua as it is), with SkyP4tcher's converters (launcher
-  settings). Your game's own files are kept, and the same button puts them back.
-- **The 3DS games:** the five 3DS Skylanders on their own screen, 3 or R3 on the start screen (see
-  [The 3DS games](#the-3ds-games)).
-- **Controller, keyboard or mouse:** the button hints at the bottom follow what you use, and can be
-  clicked.
-
-Everything in detail: [docs/launcher.md](docs/launcher.md).
-
-<br>
-
-## Controls
-
-| | Controller | Keyboard |
-|---|---|---|
-| Play the chosen game | A | Enter |
-| The game's settings | Y | Tab |
-| Set up a disc | X | D |
-| Saves and backups | RT | S |
-| Achievements | RB | E |
-| Figure library | Start | F |
-| Profiles | Back | P |
-| The launcher's settings | LB | Q |
-
-## Your data
-
-Everything that's yours is in `Documents\Skylanders` (or wherever you move it in the settings):
-the figures in `Figures`, shared by all six games, and one folder per game with its saves and
-achievements.
-
-<br>
-
-## Help
-
-**A disc isn't accepted.** Each game is made for the code of one disc; its page says which. Another
-pressing with the same code (a European disc with other languages, for example) works too. If yours
-still isn't taken, make a problem report (below) and open an issue: the report says which disc it
-is. A disc that is another build of one of the six (its code differs from the port's) is named with
-its game and version instead of "unknown" — the Russian disc of Spyro's Adventure, 0.0.0.4, for
-example; it can't be set up, because the port is made for another build.
-
-**Something crashed or looks wrong.** The launcher's settings (LB) > *Report a problem* writes one
-text file to your desktop with the latest logs and settings of every game, your Windows user name
-taken out. Open an [issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose) and
-drag that file in. After a crash the launcher offers it by itself.
-
-**Can I use my real portal and figures?** Yes. Plug it in: the games find it by themselves (Portal is *Automatic* in each game's settings and F4 menu), read your figures and save their progress on them, and the portal menu still has the figures you don't own. Every figure you put on gets a backup file. *Real USB portal only* leaves the menu out. The PS3, Wii and PC portals work as they are, the wireless Spyro's Adventure portal too (plug in its USB receiver; a player tested it in all six); an Xbox 360 portal needs the WinUSB driver (Zadig), as for Xenia. Xbox One portals don't work yet.
-
-**Can I use figure files from an emulator?** Yes: RPCS3's, Dolphin's and Cemu's figure files (.sky) and 1 KB .bin dumps go into the Figures folder as they are, and the library and the games' portal menus show them under their game.
-
-**Does my Wii or PS3 copy work?** No: these are the Xbox 360 games, set up from your own Xbox 360 discs (each game's page says which disc).
-
-**Does it run on Linux?** Yes: the launcher is native (a tarball that carries its SDL3, or an
-AppImage) for x86-64 and ARM64, and the six games build and run natively with clang 19 or newer on
-both. ARM64 (a Steam Frame, for example) is the newest path, built and tested there, and less tested
-than x86-64. The games need a graphics driver with Vulkan and, on x86-64, a processor with SSE4.1
-(most from 2011 on); without them they stop at the start.
-
-**Why do the screenshots look so plain?** The games' artwork belongs to Activision, so the
-pictures here leave it out. The banner at the top is our own drawing.
-
-### Antivirus warnings
-
-Check for the detection and any steps to resolve it in [Known issues](https://github.com/tsapZ/SkylandersCoreOfLight/issues/81).
-
-For a new detection, include the release tag, file name, antivirus name and exact detection label.
-Add the SHA-256 or VirusTotal report link if you have it. [Open an issue](https://github.com/tsapZ/SkylandersCoreOfLight/issues/new/choose).
-
-<br>
-
-## How you can help
-
-- **Another disc:** if your Xbox 360 disc is another pressing (other languages or another region), open an issue with
-  a list of its folders and files with their sizes and the SHA-256 of its `default.xex` (no game files themselves).
-  That tells me whether it works or what is missing. Wanted most: Imaginators with English or German, and the
-  title updates a console downloaded (SuperChargers 1.06, Imaginators 1.1.0).
-- **A Traptanium portal:** how its speaker and trap light behave in Trap Team (I don't have one to test with).
-- **Problems:** a report from *Report a problem* in an issue, as above. Ideas are welcome there too. A report has
-  the game's last four sessions (the end of each log), not everything since you installed it. So on a long
-  playthrough, press F12 right where something looks or sounds wrong (it saves the spot and your settings), and make
-  the report on the day it happened.
-
-<br>
-
-## Planned
-
-| Part | Issues |
+| Game | What you need |
 |---|---|
-| Online co-op, PC to PC with each player's own figures (proposal) | #1, #2, #3, [docs/online-coop.md](docs/online-coop.md) |
+| Spyro's Adventure | your own **Wii U** copy (Japanese), and the port built from [`spyro-wiiu`](spyro-wiiu/README.md) |
+| Giants, Swap Force, Trap Team, SuperChargers, Imaginators | your own Xbox 360 discs; the launcher downloads tsapZ's ports |
+| The five 3DS games | your own European cartridges; the launcher downloads tsapZ's ports |
 
-The order and what is next: [docs/roadmap.md](docs/roadmap.md).
+The new 3DS portal menu and some 3DS settings, such as 60 FPS and 5x and 6x resolution, only work in a 3DS game built
+with our changes. The code and steps are in [`3ds`](3ds/README.md). In tsapZ's ready-made 3DS ports, those settings do
+nothing.
 
-<br>
+## Spyro's Adventure: get the translation mod
 
-## Why this exists
+**We strongly recommend Emanuel's translation mod.** The Wii U game is in Japanese only, and the mod adds English and
+nine more languages, with voices and text. The port is built with it.
 
-I wanted to play the Xbox 360 Skylanders games on my PC with just a controller, no emulator, and
-with a nicer picture. That's really all it is: a private fan project. It's public in case someone
-else wants the same.
+**It is worth having even if you only want English.** It is more than a translation: it also has much sharper text
+(the font pictures are 3 to 6 times the size of the original's), fixes titles that didn't fit on the screen, and makes
+the web codes compatible with the Wii version's. You can leave out every extra language and keep these improvements.
 
-## How it was made
+- Get it from [Emanuel's video](https://www.youtube.com/watch?v=8DbQCUftKTg). The download links are in the
+  description, and Emanuel asks people to share the video because the links can change.
+- The mod is Emanuel's work and contains parts of the game, so it is not included here.
 
-To be upfront about it: almost all of the code here was written by [Claude](https://claude.ai) in
-Claude Code, the recompile setup, the fixes, the portal menu, the launcher and the installers, and
-most of the docs too. I decided what to build, said what was broken and played the games a lot. If
-AI-made projects aren't your thing, that's fair.
+**Where to put it:**
 
-## Principles
+1. Download the normal version, not the one called "Patchless", and unzip it.
+2. Find the folder that has `patches.txt`, `rules.txt` and a folder named `content` in it.
+3. Rename that folder to `ssa_translation_mod` and move it into `spyro-wiiu\reference` (make `reference` if it isn't
+   there). This file should now exist: `spyro-wiiu\reference\ssa_translation_mod\patches.txt`.
+4. Open `spyro-wiiu\languages.cmd`, tick the languages you want and press **Apply**. This also adds the PlayStation
+   buttons.
+5. Build the game with the steps in [`spyro-wiiu/README.md`](spyro-wiiu/README.md). Your own Wii U copy has to be in
+   place before step 4, as that page shows. Your copy is only read, never changed.
 
-- **Every game stays playable without the launcher.** It starts a game's own exe and writes its
-  ordinary settings file; no game depends on it.
-- **No game data and no original artwork.** You point it at your own discs; pictures and texts come
-  from those files at run time.
-- **Shared code lives in the shared libraries:** the portal, the menus and the figure decoding in
-  [`tsapZ/skylanders-portal`](https://github.com/tsapZ/skylanders-portal) (branch
-  `feature/portal-menu`), the recompilation runtime in
-  [`tsapZ/rexglue-sdk`](https://github.com/tsapZ/rexglue-sdk) (branch `skylanders`).
+**You choose the languages.** English is always there. Danish, Dutch, Finnish, French, German, Italian, Norwegian,
+Spanish and Swedish are optional, and you switch between the ones you kept in the launcher's settings.
 
-<br>
+**To delete languages you don't want:**
 
-## For developers
+1. Close the game.
+2. Open `spyro-wiiu\languages.cmd`. Remove the tick from each language you don't want. English always stays.
+3. Press **Apply** and wait until it says `done`. Their files are then gone from the game, and the mod's other
+   improvements stay. You don't need to build the game again.
 
-Windows, Visual Studio 2022 (C++), CMake and Ninja, from the **x64 Native Tools Command Prompt**:
+Please don't delete language files by hand. Some files are shared by all languages, and the game needs them. The mod you
+downloaded, in `spyro-wiiu\reference\ssa_translation_mod`, still holds every language. You can delete that folder to
+save more space, but you need it again if you want to change the languages later.
+
+**Russian is optional too, and has not been fully tested.** Some lines have no Russian text or voice, so there may be
+missing translations and audio, which stay in English. It also needs files from your own PS3 copy of the game.
+
+## Building
+
+There is no ready-made download yet. You need Windows 10 or 11, Git, CMake, Ninja and the Visual Studio 2022 Build
+Tools with C++. In the **x64 Native Tools Command Prompt**:
 
 ```
-git clone --recursive https://github.com/tsapZ/SkylandersCoreOfLight.git
-cd SkylandersCoreOfLight
+git clone --recursive <this repository's address>
+cd <the folder it made>
 cmake --preset release
 cmake --build --preset release
 ```
 
-The pictures at the top of this page are drawn by `tools/make_banner.ps1`, the icon by
-`tools/make_icon.ps1`.
+The launcher is then `out\build\release\coreoflight.exe`. For Spyro's Adventure, follow
+[`spyro-wiiu/README.md`](spyro-wiiu/README.md) as well.
+
+How the rest of the launcher works (figures, saves, profiles, achievements, controls) is in
+[docs/launcher.md](docs/launcher.md) and in the
+[original's README](https://github.com/tsapZ/SkylandersCoreOfLight#readme).
 
 ## Credits
 
-- **[skylanders-portal](https://github.com/TheBiemGamer/skylanders-portal)** by TheBiemGamer: the
-  portal library the launcher shares with the games (figure catalog and figure files), here in a
-  fork with the shared menus on top. Submodule; keeps its own license.
-- **[morpheus284](https://github.com/morpheus284)**: the start screen's look (the sky, the framed
-  cards with their badges, the title plate and the bar at the bottom) follows his concept
-  ([#78](https://github.com/tsapZ/SkylandersCoreOfLight/issues/78)); the card frames, the bottom
-  bar, the start screen's background and the launcher's icon are his artwork, under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`assets/ui/morpheus284`); the banner at the top
-  is made from them.
-- **[Dear ImGui](https://github.com/ocornut/imgui)** by Omar Cornut draws the launcher. Submodule
-  (MIT).
-- **[stb_image](https://github.com/nothings/stb)** by Sean Barrett: its zlib decoder unpacks
-  Imaginators' archives for the language import, in `thirdparty/stb` (public domain / MIT).
-- **[ZArchive](https://github.com/Exzap/ZArchive)** by Exzap reads Cemu's .wua files for the Wii U
-  figures (MIT-0), on **[zstd](https://github.com/facebook/zstd)** by Meta (BSD). Submodules.
-- **[Noto Sans](https://github.com/notofonts/latin-greek-cyrillic)** by the Noto Project Authors, the
-  font where Windows' Segoe UI isn't there (Wine / Proton) and on the pictures at the top, in
-  `fonts/` (SIL Open Font License, `fonts/OFL.txt`).
-- **[SkyP4tcher](https://github.com/SkyP4tcher)**: superpatcher and imagipatcher, the converters behind
-  the Wii U figures, downloaded as a package ([CoreOfLight-WiiU-Tools](https://github.com/tsapZ/CoreOfLight-WiiU-Tools),
-  LGPL-2.1-or-later).
-- **[mitch030504](https://github.com/mitch030504)**: the Linux port of the launcher and the games, and the
-  search for unpacked discs.
-- Figure save-data decoding builds on public reverse-engineering of the Skylanders NFC format,
-  among others **[SkyReader](https://github.com/reedstrm/SkyReader)**.
-- Reading the Xbox discs follows the XDVDFS format as [extract-xiso](https://github.com/XboxDev/extract-xiso)
-  and [Xenia](https://xenia.jp) read it.
+- **[tsapZ](https://github.com/tsapZ)**: [Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight), the launcher
+  this is made from (MIT), and the Xbox 360 and 3DS ports it downloads.
+- **Emanuel**: the [translation mod](https://www.youtube.com/watch?v=8DbQCUftKTg) for the Wii U game.
+- **[Tekken-Tag-2-Recompiled](https://github.com/xruanzin/Tekken-Tag-2-Recompiled)** (MIT, Petexy / Linexy): the Wii U
+  recompiler and runtime that the Spyro's Adventure port started from.
+- **[morpheus284](https://github.com/morpheus284)**: the card frames, bottom bar, background and icon, under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`assets/ui/morpheus284`). The banner is made from them.
+- **[Laytonator2](https://github.com/Laytonator2)**: the PlayStation button pictures, under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **[skylanders-portal](https://github.com/TheBiemGamer/skylanders-portal)** by TheBiemGamer (MIT), in tsapZ's fork.
+- **[mitch030504](https://github.com/mitch030504)**: the Linux port of the launcher and the games.
+- **[SkyP4tcher](https://github.com/SkyP4tcher)**: the converters behind the Wii U figures (LGPL-2.1-or-later,
+  downloaded separately).
+- **[3dsrecomp](https://github.com/nathsou/3dsrecomp)** by nathsou: what the 3DS ports are built on (EUPL-1.2).
+- **[Dear ImGui](https://github.com/ocornut/imgui)** (MIT), **[stb_image](https://github.com/nothings/stb)** (public
+  domain / MIT), **[ZArchive](https://github.com/Exzap/ZArchive)** (MIT-0), **[zstd](https://github.com/facebook/zstd)**
+  (BSD), **[Noto Sans](https://github.com/notofonts/latin-greek-cyrillic)** (SIL OFL, `fonts/OFL.txt`), **SDL2** (zlib)
+  and **[AMD's address library](https://github.com/decaf-emu/addrlib)** (MIT).
+- Figure save data builds on public research, among others **[SkyReader](https://github.com/reedstrm/SkyReader)**.
+  Reading Xbox discs follows [extract-xiso](https://github.com/XboxDev/extract-xiso) and [Xenia](https://xenia.jp).
+
+Most of the changes here were written with [Claude](https://claude.ai), an AI, as was most of the original.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Skylanders is a trademark of Activision; this project is not
-affiliated with or endorsed by Activision, and it ships no game data.
+MIT, see [LICENSE](LICENSE); the Wii U port has its own copy in [spyro-wiiu/LICENSE](spyro-wiiu/LICENSE). The 3DS
+changes in [`3ds`](3ds/README.md) are under the EUPL-1.2. Artwork and
+fonts keep the licences named above. Skylanders is a trademark of Activision. This project is not affiliated with or
+endorsed by Activision, Nintendo, Microsoft or Sony.

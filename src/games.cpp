@@ -29,6 +29,7 @@
 #include "setup_language.h"
 #include "profiles.h"
 #include "updates.h"  // Offline
+#include "wiiu_spyro.h"
 
 namespace coreoflight {
 namespace {
@@ -51,14 +52,10 @@ constexpr char kRuntimeLibrary[] = "librexruntime.so";
 // Each repository pins its disc's default.xex in docs/game/default.xex.sha256 and its code in
 // docs/game/default.xex.code: another pressing with the same code (another language set) runs too.
 const std::vector<Game> kGames = {
-    {"ssa", "Spyro's Adventure", "Spyro's Adventure", 2011, 0x415608AB, "ssarecompiled" COL_EXE_EXT, "SSARecomp",
-     "Spyro's Adventure Recompiled",
-     "e195f5130c1e23fb4654baf7c383ef97d02c89aeb7d4389705ae31235646ef7b,"
-     "82110000:0a6b070c95f730a77a8662afdbbb297a15ce8a465c344951ab5ff1bb94bd802d", 16, 0,
-     "{2B356600-5297-425A-A646-8498A7AAC307}",
-     // Its text and menus are in a folder per language; an extract tool that left those out gave a
-     // game that froze on its title screen (CoL #64).
-     "text/*/global.lxb,ui/*/hudmenu.str"},
+    // Wii U edition: SSAPort, a PC port of the Wii U game, checked by wiiu_spyro.cpp. No Xbox 360
+    // disc is taken for it, and no setup installs or updates it.
+    {"ssa", "Spyro's Adventure", "Spyro's Adventure", 2011, 0, "Skylanders Spyro's Adventure" COL_EXE_EXT, "SSAPort",
+     "SSAPort", "", 16, 0, "{00000000-0000-0000-0000-000000000000}"},
     {"giants", "Giants", "Giants", 2012, 0x415608DA, "giantsrecompiled" COL_EXE_EXT, "GiantsRecomp",
      "Giants Recompiled",
      "12d1e29e4f07fbc559bc1a4988dd6bf346c3d16e30cbf862e2683e862f9fc09e,"
@@ -264,7 +261,7 @@ fs::path FindExe(const Game& game, const fs::path& launcher_dir,
                  bool& copied) {
   copied = false;
   if (auto it = ini.find(game.key); it != ini.end() && !it->second.empty()) {
-    fs::path p = PathFromUtf8(it->second);
+    fs::path p = FolderFromStored(it->second);
     if (fs::is_directory(p)) p /= game.exe;
     if (IsFile(p)) return p;
   }
@@ -288,6 +285,9 @@ fs::path FindExe(const Game& game, const fs::path& launcher_dir,
   for (const fs::path& p : {launcher_dir / game.exe, launcher_dir / game.repo / game.exe,
                             launcher_dir / game.app_name / game.exe}) {
     if (IsFile(p)) return p;
+  }
+  if (IsWiiuSpyro(game)) {
+    if (fs::path p = BuiltPortExe(launcher_dir, game); !p.empty()) return p;
   }
   // A developer's layout: the repositories side by side, <repo>/<repo>/out/build/...
   for (fs::path dir = launcher_dir; !dir.empty(); dir = dir.parent_path()) {
@@ -320,6 +320,16 @@ void FindGames(std::vector<Found>& found, const fs::path& launcher_dir) {
   for (size_t i = 0; i < kGames.size(); ++i) {
     found[i].exe = FindExe(kGames[i], launcher_dir, ini, games_folder, found[i].copied);
     if (found[i].exe.empty()) continue;
+    if (IsWiiuSpyro(kGames[i])) {
+      found[i].workdir = found[i].exe.parent_path();
+      found[i].copied = false;
+      if (auto it = ini.find("ssa_disc"); it != ini.end() && !it->second.empty()) {
+        found[i].rom = FolderFromStored(it->second);
+      } else {
+        found[i].rom = BuiltPortGame(found[i].exe);
+      }
+      continue;
+    }
     FindRom(found[i].exe, found[i].workdir, found[i].rom);
     // ssarecompiled.exe reads ssarecomp.toml next to it.
     found[i].settings = ReadIni(found[i].exe.parent_path() / (UserDataName(found[i].exe) + ".toml"));
@@ -327,6 +337,16 @@ void FindGames(std::vector<Found>& found, const fs::path& launcher_dir) {
   for (size_t i = 0; i < kGames.size(); ++i) {
     if (found[i].exe.empty()) continue;
     found[i].disc = DiscState::kChecking;
+    if (IsWiiuSpyro(kGames[i])) {
+      std::thread([result = found[i].disc.shared(), folder = found[i].rom] {
+        if (folder.empty() || !IsFile(PortedRpx(folder))) {
+          result->store(DiscState::kMissing);
+        } else {
+          result->store(IsPortedSpyro(folder) ? DiscState::kMatches : DiscState::kOther);
+        }
+      }).detach();
+      continue;
+    }
     // The thread keeps its own copy of what it needs and of the result (the vector may be
     // replaced meanwhile).
     std::thread([result = found[i].disc.shared(), xex = found[i].rom / "default.xex", i] {
@@ -343,6 +363,26 @@ void FindGames(std::vector<Found>& found, const fs::path& launcher_dir) {
 }
 
 bool StartGame(const Found& game, std::string& error, void** process) {
+  // SSAPort takes the Wii U game's program and nothing of the recompiled games' options.
+  if (IsSpyroPort(game.exe)) {
+    // The launcher's figures folder (the profile's), so its figures screen and the in-game picker
+    // share them; another profile than the main one has its own saves as well.
+    std::vector<std::string> port_args = {"--figures=" + PathUtf8(FiguresDir()), PathUtf8(PortedRpx(game.rom))};
+    if (!IsMainProfile(ActiveProfile())) {
+      port_args.push_back("--save=" + PathUtf8(PortSaveDir(ActiveProfile(), game.exe)));
+    }
+#ifndef _WIN32
+    // Where the portraits of its Portal of Power menu are (on Windows it looks in Documents itself).
+    setenv("SSAPORT_PICTURES", PathUtf8(SkylandersDir() / "Pictures").c_str(), 1);
+#endif
+    void* port = SpawnProcess(game.exe, port_args, game.workdir);
+    if (!port) {
+      error = LastSystemError();
+      return false;
+    }
+    *process = port;
+    return true;
+  }
   // The active profile's own user data (profiles.h); nothing for the main profile. Started from
   // here, the game's F4 menu leaves out the graphics and start-up settings: they are on its card
   // (skylanders-portal settings_menu.h, #10).
@@ -694,6 +734,7 @@ void KeepWindowsHidden(void* process) {
 }  // namespace
 
 bool StartTitleMusicExport(size_t game, const Found& found, void** process) {
+  if (IsWiiuSpyro(kGames[game])) return false;
   if (found.exe.empty() || !BinaryContainsString(found.exe, "export_title_music")) return false;
   const fs::path data = TempDir() / "CoreOfLight" / "title_music" / PathFromUtf8(UserDataName(found.exe));
   std::vector<std::string> args = {"--export_title_music=" + PathUtf8(TitleMusicFile(game)),
@@ -720,6 +761,7 @@ bool StartFigureCheck(const Found& found, const fs::path& list, void** process) 
 }
 
 bool StartPictureExport(size_t game, const Found& found, void** process) {
+  if (IsWiiuSpyro(kGames[game])) return false;
   if (found.exe.empty() || !BinaryContainsString(found.exe, "export_pictures")) return false;
   const fs::path data = TempDir() / "CoreOfLight" / "pictures" / PathFromUtf8(UserDataName(found.exe));
   std::vector<std::string> args = {"--export_pictures=" + PathUtf8(PicturesDir(game)),

@@ -49,11 +49,15 @@ const char* Ds3RegionName(char region, bool german);
 std::optional<Ds3Dump> ReadDs3Dump(const std::filesystem::path& file);
 // The dumps of the five games in `folder` and two folders below it, one per game and region (a
 // decrypted one before an encrypted one), by year. A folder that can't be read is skipped, the
-// rest still counts. Blocks while it reads the folders: call it from a background thread.
+// rest still counts. A game that is set up but has no dump there is listed too, `file` being its game
+// files' folder. Blocks while it reads the folders: call it from a background thread.
 std::vector<Ds3Dump> FindDs3Dumps(const std::filesystem::path& folder);
 
 // A game's package folder: <games folder>\3DS\<folder> (games.h GamesFolder; --install_dir for tests).
 std::filesystem::path Ds3PackageFolder(const Ds3Game& game);
+// Our own build of the game next to the launcher (3DS\<folder>, from tools/install-game.ps1), "" if there is none. It
+// plays the package folder's game files and needs no package there.
+std::filesystem::path Ds3OwnBuild(const Ds3Game& game);
 // The package version there (its version.txt, written by the install), "" if none, "?" without the file.
 std::string InstalledDs3Version(const Ds3Game& game);
 // Whether its game files were made (resources\game holds the setup's code.bin and an info.json naming

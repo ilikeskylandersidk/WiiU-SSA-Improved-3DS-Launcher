@@ -951,7 +951,7 @@ bool ExtractArchive(const fs::path& archive_path, const fs::path& root,
 }
 
 void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, const fs::path& cwd,
-                   bool no_window) {
+                   bool no_window, [[maybe_unused]] bool no_console) {
 #ifdef _WIN32
   auto quote = [](std::wstring_view a) -> std::wstring {
     if (!a.empty() && a.find_first_of(L" \t\"") == std::wstring_view::npos) return std::wstring(a);
@@ -985,7 +985,7 @@ void* SpawnProcess(const fs::path& exe, const std::vector<std::string>& args, co
     startup.wShowWindow = SW_HIDE;
   }
   PROCESS_INFORMATION info = {};
-  const DWORD flags = no_window ? CREATE_NO_WINDOW : 0;
+  const DWORD flags = no_window || no_console ? CREATE_NO_WINDOW : 0;
   const std::wstring cwd_w = cwd.empty() ? std::wstring() : cwd.wstring();
   // The child starts without Windows' own "... was not found" box (SEM_FAILCRITICALERRORS, inherited at
   // creation): a game whose DLL is gone (Core of Light #146: Windows Security took every game's

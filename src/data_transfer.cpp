@@ -296,7 +296,7 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
     const fs::path file = folder / FromUtf8(std::string("Skylanders ") + info.name_en + " saves " + date + ".zip");
     const fs::path temp = fs::path(file) += ".part";
     const std::vector<SaveSlot> slots = ListSaves(profile, exe);
-    const bool none = std::none_of(slots.begin(), slots.end(), [](const SaveSlot& s) { return !s.options; });
+    const bool none = std::none_of(slots.begin(), slots.end(), [](const SaveSlot& s) { return !s.options && !s.port; });
     size_t saves = 0, figure_files = 0;
     bool ok = !folder.empty() && !none;
     {
@@ -312,7 +312,7 @@ void DataTransfer::StartExportGame(size_t game, const Found& found, bool figures
       // that can't be read stops the export: half a save would be worse than none.
       for (const SaveSlot& slot : slots) {
         if (!ok) break;
-        if (slot.options) continue;  // the game's options belong to the PC it runs on
+        if (slot.options || slot.port) continue;  // the game's options belong to the PC it runs on
         std::error_code ec;
         for (fs::recursive_directory_iterator it(slot.folder, ec), end; ok && it != end; it.increment(ec)) {
           if (ec) break;

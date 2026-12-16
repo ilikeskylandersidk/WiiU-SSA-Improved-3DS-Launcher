@@ -22,6 +22,7 @@
 #include "hub_settings.h"
 #include "language_import.h"
 #include "wiiu_figures.h"
+#include "wiiu_spyro.h"
 #include "music.h"
 #include "portable.h"
 #include "profiles_ui.h"
@@ -158,6 +159,7 @@ class LauncherUi {
   void FindArt();
   // Setting up a disc from an ISO (disc_import.h), and its phase at the last frame.
   DiscImport import_;
+  WiiuSpyroImport wiiu_spyro_;
   // Choosing the disc inside the launcher, with the pad too (file_browser.h).
   FileBrowser browser_;
   // The chosen game's title music (music.h), and a game writing it from its disc (its process,

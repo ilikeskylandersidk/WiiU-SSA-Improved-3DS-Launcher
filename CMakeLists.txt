@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-if(WIN32)
+if(WIN32 AND NOT CMAKE_TOOLCHAIN_FILE MATCHES "linux")  # (built for Linux on Windows: tools/linux.cmake)
   project(coreoflight LANGUAGES CXX RC)
 else()
   project(coreoflight LANGUAGES CXX)
@@ -111,6 +111,8 @@ set(COREOFLIGHT_SOURCES
   src/achievements_ui.cpp
   src/soul_gems.cpp
   src/ds3_games.cpp
+  src/ds3_icon.cpp
+  src/ds3_settings.cpp
   src/ds3_ui.cpp
   src/pe_imports.cpp
   src/problem_report.cpp
@@ -126,6 +128,7 @@ set(COREOFLIGHT_SOURCES
   src/zip_extract.cpp
   src/wua_unpack.cpp
   src/wiiu_figures.cpp
+  src/wiiu_spyro.cpp
   ${IMGUI_DIR}/imgui.cpp
   ${IMGUI_DIR}/imgui_draw.cpp
   ${IMGUI_DIR}/imgui_tables.cpp
@@ -179,7 +182,7 @@ else()
     Threads::Threads
     ${CMAKE_DL_LIBS}
   )
-  set_target_properties(coreoflight PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+  set_target_properties(coreoflight PROPERTIES BUILD_RPATH "$ORIGIN;$ORIGIN/lib" INSTALL_RPATH "$ORIGIN;$ORIGIN/lib")
 endif()
 
 target_link_libraries(coreoflight PRIVATE coreoflight_zarchive)

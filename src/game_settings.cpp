@@ -262,6 +262,8 @@ std::shared_ptr<GameSettings> Load(const fs::path& exe, const fs::path& workdir,
   auto json = Parser(text).Parse();
   std::shared_ptr<GameSettings> out = json ? FromJson(*json) : nullptr;
   if (!out) return nullptr;
+  // The Wii U port keeps its shaders and game files its own way: neither button applies.
+  if (key == "ssa") return out;
   // A button of the launcher's own at the end of the graphics page: the game's shader cache emptied
   // (the owner's wish, 2026-10-24, after a colleague saw a tinted picture following a graphics
   // change). LauncherUi deletes it; the game builds it again on its next start.
@@ -375,7 +377,9 @@ bool WriteGameSetting(const fs::path& file, const std::string& category, const s
   for (std::string& line : lines) {
     if (!line.empty() && line.back() == '\r') line.pop_back();
   }
-  const std::string entry = name + " = " + toml_value;
+  // A 3DS game's settings.ini (ds3_settings.h): its reader takes "key=value" only, no spaces or sections.
+  const bool ini = file.extension() == ".ini";
+  const std::string entry = ini ? name + "=" + value : name + " = " + toml_value;
   bool done = false;
   for (std::string& line : lines) {
     if (KeyOf(line) != name) continue;
@@ -389,6 +393,10 @@ bool WriteGameSetting(const fs::path& file, const std::string& category, const s
     line = replaced;
     done = true;
     break;
+  }
+  if (!done && ini) {
+    lines.push_back(entry);
+    done = true;
   }
   if (!done) {
     const std::string quoted = "[\"" + category + "\"]", bare = "[" + category + "]";
