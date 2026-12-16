@@ -8,17 +8,35 @@ It is made for one build of the game: title `0005000010142D00`, version 0 (Japan
 
 ## What you need
 
-- Your own Wii U copy, dumped and extracted.
+- Your own Wii U copy, as a **`.wua` file** or an **extracted folder** (see below).
 - Emanuel's translation mod, from [his video](https://www.youtube.com/watch?v=8DbQCUftKTg) (links in the description).
   The build needs it. Made and tested with version 6 of the mod.
 - Windows 10 or 11, [Git](https://git-scm.com), [CMake](https://cmake.org), [Ninja](https://ninja-build.org),
   [Python 3](https://www.python.org) and the [Vulkan SDK](https://vulkan.lunarg.com).
 - Visual Studio 2022 **Build Tools** in their normal folder, with C++, the *C++ Clang compiler* and *vcpkg*.
 
+## Which game format to use
+
+| What you have | What to do |
+|---|---|
+| **`.wua`** (Cemu's single-file format) | Works. Unpack it with the command in step 1 below. |
+| **Extracted folder** with `code`, `content` and `meta` in it | Works as it is. |
+| `.wud`, `.wux`, or a folder of `.app` and `.h3` files | Does not work directly. These are still encrypted, so turn them into one of the two above first. |
+
+It has to be the **Japanese Wii U** version. Discs or files from the Wii, Xbox 360, PS3 or 3DS do not work here.
+
 ## Building
 
-1. Put the game here, so that this file exists:
-   `game\extracted\0005000010142d00_v0\code\tfbGame_cafe.rpx` (with `content` next to `code`).
+1. Put the game in place.
+   - **From a `.wua`:** run these two commands in this folder, with the path to your own file:
+
+     ```
+     py -m pip install zstandard
+     py -I tools\wua_extract.py "C:\path\to\your game.wua" game\extracted
+     ```
+   - **From an extracted folder:** copy `code`, `content` and `meta` into `game\extracted\0005000010142d00_v0`.
+
+   Either way, this file should now exist: `game\extracted\0005000010142d00_v0\code\tfbGame_cafe.rpx`.
 2. Download the mod's normal version, not the one called "Patchless", and unzip it. Put the folder that has
    `patches.txt` and `content` in it here, named `ssa_translation_mod`, so that this file exists:
    `reference\ssa_translation_mod\patches.txt`.

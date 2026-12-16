@@ -73,9 +73,12 @@ It is based on Core of Light 0.7.0-beta.2.
 
 | Game | What you need |
 |---|---|
-| Spyro's Adventure | your own **Wii U** copy (Japanese), and the port built from [`spyro-wiiu`](spyro-wiiu/README.md) |
+| Spyro's Adventure | your own Japanese **Wii U** copy, as a **`.wua` file** or an **extracted folder** (with `code` and `content` in it), and the port built from [`spyro-wiiu`](spyro-wiiu/README.md) |
 | Giants, Swap Force, Trap Team, SuperChargers, Imaginators | your own Xbox 360 discs; the launcher downloads tsapZ's ports |
 | The five 3DS games | your own European cartridges; the launcher downloads tsapZ's ports |
+
+Wii U files in other formats (`.wud`, `.wux`, or `.app` files) are still encrypted and don't work directly. The
+[port's guide](spyro-wiiu/README.md#which-game-format-to-use) shows what to do with each one.
 
 The new 3DS portal menu and some 3DS settings, such as 60 FPS and 5x and 6x resolution, only work in a 3DS game built
 with my changes. The code and steps are in [`3ds`](3ds/README.md). In tsapZ's ready-made 3DS ports, those settings do
