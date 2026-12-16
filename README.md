@@ -3,24 +3,6 @@
 All of the changes in this version were written by Claude, an AI made by Anthropic. The launcher it is based on, the
 artwork and the translation mod are other people's work; see [Credits](#credits).
 
-<div align="center">
-
-<img src=".github/images/banner.png" alt="Skylanders: Core of Light" width="100%">
-
-# WiiU SSA Edition
-
-**A changed version of [Skylanders: Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight) by tsapZ.**<br>
-Spyro's Adventure runs from the **Wii U** game, and the five 3DS games get a settings screen of their own.
-
-</div>
-
-> This is an unofficial fan project, and it is not the original launcher. Please report problems with this version
-> here, not to tsapZ. For the original, with ready-made downloads and the Xbox 360 version of Spyro's Adventure, go to
-> [tsapZ/SkylandersCoreOfLight](https://github.com/tsapZ/SkylandersCoreOfLight).
-
-> **No game is included,** in any form: no game files, no translation files, no figures and no ready-made Spyro's
-> Adventure program (it would hold the game's own code). You need your own copies of the games.
-
 ## Gallery
 
 <div align="center">
@@ -43,6 +25,24 @@ Spyro's Adventure runs from the **Wii U** game, and the five 3DS games get a set
 <sub>Click a picture to see it in full size. The games and their artwork belong to Activision.</sub>
 
 </div>
+
+<div align="center">
+
+<img src=".github/images/banner.png" alt="Skylanders: Core of Light" width="100%">
+
+# WiiU SSA Edition
+
+**A changed version of [Skylanders: Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight) by tsapZ.**<br>
+Spyro's Adventure runs from the **Wii U** game, and the five 3DS games get a settings screen of their own.
+
+</div>
+
+> This is an unofficial fan project, and it is not the original launcher. Please report problems with this version
+> here, not to tsapZ. For the original, with ready-made downloads and the Xbox 360 version of Spyro's Adventure, go to
+> [tsapZ/SkylandersCoreOfLight](https://github.com/tsapZ/SkylandersCoreOfLight).
+
+> **No game is included,** in any form: no game files, no translation files, no figures and no ready-made Spyro's
+> Adventure program (it would hold the game's own code). You need your own copies of the games.
 
 ## Why this version exists
 
