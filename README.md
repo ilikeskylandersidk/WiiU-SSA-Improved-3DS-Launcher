@@ -21,6 +21,29 @@ Spyro's Adventure runs from the **Wii U** game, and the five 3DS games get a set
 > **No game is included,** in any form: no game files, no translation files, no figures and no ready-made Spyro's
 > Adventure program (it would hold the game's own code). You need your own copies of the games.
 
+## Gallery
+
+<div align="center">
+
+<img src=".github/images/gallery/slideshow.webp" alt="A slideshow of the three games below" width="100%">
+
+<table>
+<tr>
+<td width="33%"><a href=".github/images/gallery/spyros-adventure-wiiu.jpg"><img src=".github/images/gallery/spyros-adventure-wiiu.jpg" alt="Cynder in Spyro's Adventure, the Wii U game"></a></td>
+<td width="33%"><a href=".github/images/gallery/spyros-adventure-3ds.jpg"><img src=".github/images/gallery/spyros-adventure-3ds.jpg" alt="Cynder in Spyro's Adventure, the 3DS game"></a></td>
+<td width="33%"><a href=".github/images/gallery/giants-3ds.jpg"><img src=".github/images/gallery/giants-3ds.jpg" alt="Giants, the 3DS game"></a></td>
+</tr>
+<tr>
+<td align="center"><sub>Spyro's Adventure (Wii U)</sub></td>
+<td align="center"><sub>Spyro's Adventure (3DS)</sub></td>
+<td align="center"><sub>Giants (3DS)</sub></td>
+</tr>
+</table>
+
+<sub>Click a picture to see it in full size. The games and their artwork belong to Activision.</sub>
+
+</div>
+
 ## Why this version exists
 
 - **We prefer Toys for Bob's Spyro's Adventure.** The Wii U version was made by Toys for Bob, the studio that created
