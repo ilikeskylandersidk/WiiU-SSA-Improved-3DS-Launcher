@@ -23,6 +23,10 @@ It is made for one build of the game: title `0005000010142D00`, version 0 (Japan
 | **Extracted folder** with `code`, `content` and `meta` in it | Works as it is. |
 | `.wud`, `.wux`, or a folder of `.app` and `.h3` files | Does not work directly. These are still encrypted, so turn them into one of the two above first. |
 
+A `.wua` that was already patched with
+[JessicaIn3D's English translation](https://gamebanana.com/mods/720366) works too, because that patch does not change
+the game's program. You still need Emanuel's mod for the build.
+
 It has to be the **Japanese Wii U** version. Discs or files from the Wii, Xbox 360, PS3 or 3DS do not work here.
 
 ## Building

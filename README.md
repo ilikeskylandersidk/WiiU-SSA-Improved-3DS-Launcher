@@ -97,6 +97,10 @@ the web codes compatible with the Wii version's. You can leave out every extra l
   description, and Emanuel asks people to share the video because the links can change.
 - The mod is Emanuel's work and contains parts of the game, so it is not included here.
 
+**You don't patch your game file with it.** Emanuel's mod is a folder of files, not a `.wua`. You put it next to the
+port as shown below, and your own `.wua` or extracted folder stays as it is. If your `.wua` was already patched with
+[JessicaIn3D's English translation](https://gamebanana.com/mods/720366), it works too, but you still need Emanuel's mod.
+
 **Where to put it:**
 
 1. Download the normal version, not the one called "Patchless", and unzip it.
