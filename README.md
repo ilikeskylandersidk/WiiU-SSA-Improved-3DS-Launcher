@@ -86,20 +86,19 @@ nothing.
 
 ## Spyro's Adventure: get the translation mod
 
-**I strongly recommend Emanuel's translation mod.** The Wii U game is in Japanese only, and the mod adds English and
+**I strongly recommend [Emanuel's translation mod](https://youtu.be/8DbQCUftKTg).** It is the one I use. The Wii U game is in Japanese only, and the mod adds English and
 nine more languages, with voices and text. The port is built with it.
 
 **It is worth having even if you only want English.** It is more than a translation: it also has much sharper text
 (the font pictures are 3 to 6 times the size of the original's), fixes titles that didn't fit on the screen, and makes
 the web codes compatible with the Wii version's. You can leave out every extra language and keep these improvements.
 
-- Get it from [Emanuel's video](https://www.youtube.com/watch?v=8DbQCUftKTg). The download links are in the
+- Get it from [Emanuel's video](https://youtu.be/8DbQCUftKTg). The download links are in the
   description, and Emanuel asks people to share the video because the links can change.
 - The mod is Emanuel's work and contains parts of the game, so it is not included here.
 
 **You don't patch your game file with it.** Emanuel's mod is a folder of files, not a `.wua`. You put it next to the
-port as shown below, and your own `.wua` or extracted folder stays as it is. If your `.wua` was already patched with
-[JessicaIn3D's English translation](https://gamebanana.com/mods/720366), it works too, but you still need Emanuel's mod.
+port as shown below, and your own `.wua` or extracted folder stays as it is.
 
 **Where to put it:**
 
@@ -152,7 +151,7 @@ How the rest of the launcher works (figures, saves, profiles, achievements, cont
 
 - **[tsapZ](https://github.com/tsapZ)**: [Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight), the launcher
   this is made from (MIT), and the Xbox 360 and 3DS ports it downloads.
-- **Emanuel**: the [translation mod](https://www.youtube.com/watch?v=8DbQCUftKTg) for the Wii U game.
+- **Emanuel**: the [translation mod](https://youtu.be/8DbQCUftKTg) for the Wii U game.
 - **[Tekken-Tag-2-Recompiled](https://github.com/xruanzin/Tekken-Tag-2-Recompiled)** (MIT, Petexy / Linexy): the Wii U
   recompiler and runtime that the Spyro's Adventure port started from.
 - **[morpheus284](https://github.com/morpheus284)**: the card frames, bottom bar, background and icon, under

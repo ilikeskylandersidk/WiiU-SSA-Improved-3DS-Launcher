@@ -9,7 +9,7 @@ It is made for one build of the game: title `0005000010142D00`, version 0 (Japan
 ## What you need
 
 - Your own Wii U copy, as a **`.wua` file** or an **extracted folder** (see below).
-- Emanuel's translation mod, from [his video](https://www.youtube.com/watch?v=8DbQCUftKTg) (links in the description).
+- Emanuel's translation mod, from [his video](https://youtu.be/8DbQCUftKTg) (links in the description).
   The build needs it. Made and tested with version 6 of the mod.
 - Windows 10 or 11, [Git](https://git-scm.com), [CMake](https://cmake.org), [Ninja](https://ninja-build.org),
   [Python 3](https://www.python.org) and the [Vulkan SDK](https://vulkan.lunarg.com).
@@ -22,10 +22,6 @@ It is made for one build of the game: title `0005000010142D00`, version 0 (Japan
 | **`.wua`** (Cemu's single-file format) | Works. Unpack it with the command in step 1 below. |
 | **Extracted folder** with `code`, `content` and `meta` in it | Works as it is. |
 | `.wud`, `.wux`, or a folder of `.app` and `.h3` files | Does not work directly. These are still encrypted, so turn them into one of the two above first. |
-
-A `.wua` that was already patched with
-[JessicaIn3D's English translation](https://gamebanana.com/mods/720366) works too, because that patch does not change
-the game's program. You still need Emanuel's mod for the build.
 
 It has to be the **Japanese Wii U** version. Discs or files from the Wii, Xbox 360, PS3 or 3DS do not work here.
 
