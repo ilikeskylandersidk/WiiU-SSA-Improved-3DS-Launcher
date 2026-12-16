@@ -33,6 +33,9 @@
 
 #include "gpu/gpu.h"
 #include "host/window.h"
+#ifndef _WIN32
+#include "linux/overlay.h"
+#endif
 
 #include "cafe/runtime.h"
 
@@ -913,6 +916,10 @@ void Renderer::create_swapchain(VkFormat image_format) {
     sci.imageArrayLayers = 1;
     sci.imageUsage = compute_present_ ? VK_IMAGE_USAGE_STORAGE_BIT
                                       : VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+#ifndef _WIN32
+    overlay_allowed_ = (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT) != 0;
+    if (overlay_allowed_) sci.imageUsage |= VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+#endif
     sci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
     sci.preTransform = caps.currentTransform;
     sci.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
@@ -959,6 +966,68 @@ void Renderer::create_swapchain(VkFormat image_format) {
         rendered_.push_back(s);
     }
 }
+
+#ifndef _WIN32
+// The pictures over the game (linux/overlay.h): copied as they are, rows at
+// their corners a little shorter. The last present has finished by now, so the
+// buffer is free to be written.
+void Renderer::copy_overlay(VkImage image) {
+    if (!overlay_allowed_) return;
+    const uint64_t version = host::overlay::version();
+    if (version != overlay_version_ || swapchain_generation_ != overlay_generation_) {
+        overlay_version_ = version;
+        overlay_generation_ = swapchain_generation_;
+        overlay_parts_.clear();
+        const bool blue_first = swapchain_format_ == VK_FORMAT_B8G8R8A8_UNORM || swapchain_format_ == VK_FORMAT_B8G8R8A8_SRGB;
+        const int full_w = int(swapchain_extent_.width), full_h = int(swapchain_extent_.height);
+        VkDeviceSize size = 0;
+        host::overlay::each([&](const host::overlay::Picture& p) { size += p.rgba.size(); });
+        if (size > overlay_buffer_.size) {
+            if (overlay_buffer_.buffer != VK_NULL_HANDLE) ctx_.destroy_buffer(overlay_buffer_);
+            overlay_buffer_ = ctx_.create_buffer(size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                                                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        }
+        VkDeviceSize at = 0;
+        host::overlay::each([&](const host::overlay::Picture& p) {
+            if (at + p.rgba.size() > overlay_buffer_.size) return; // replaced by a larger one just now
+            uint8_t* out = overlay_buffer_.mapped + at;
+            for (size_t b = 0; b + 3 < p.rgba.size(); b += 4) {
+                out[b] = p.rgba[b + (blue_first ? 2 : 0)];
+                out[b + 1] = p.rgba[b + 1];
+                out[b + 2] = p.rgba[b + (blue_first ? 0 : 2)];
+                out[b + 3] = 255;
+            }
+            const auto add = [&](int row, int rows, int inset) {
+                int x0 = inset, x1 = p.width - inset, y0 = row, y1 = row + rows;
+                x0 = std::max(x0, -p.x);
+                y0 = std::max(y0, -p.y);
+                x1 = std::min(x1, full_w - p.x);
+                y1 = std::min(y1, full_h - p.y);
+                if (x0 >= x1 || y0 >= y1) return;
+                VkBufferImageCopy part{};
+                part.bufferOffset = at + (VkDeviceSize(y0) * p.width + x0) * 4;
+                part.bufferRowLength = uint32_t(p.width);
+                part.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+                part.imageOffset = {p.x + x0, p.y + y0, 0};
+                part.imageExtent = {uint32_t(x1 - x0), uint32_t(y1 - y0), 1};
+                overlay_parts_.push_back(part);
+            };
+            const int radius = std::min({p.radius, p.width / 2, p.height / 2});
+            for (int row = 0; row < radius; ++row) {
+                const double up = radius - row - 0.5;
+                const int inset = radius - int(std::sqrt(double(radius) * radius - up * up));
+                add(row, 1, inset);
+                add(p.height - 1 - row, 1, inset);
+            }
+            add(radius, p.height - 2 * radius, 0);
+            at += p.rgba.size();
+        });
+    }
+    if (overlay_parts_.empty()) return;
+    vkCmdCopyBufferToImage(present_cmd_, overlay_buffer_.buffer, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                           uint32_t(overlay_parts_.size()), overlay_parts_.data());
+}
+#endif
 
 bool Renderer::present_image(uint32_t i, uint64_t ready, uint64_t present_id) {
     const Image& src = present_images_[i];
@@ -1031,7 +1100,13 @@ bool Renderer::present_image(uint32_t i, uint64_t ready, uint64_t present_id) {
         vkCmdPushConstants(present_cmd_, scale_layout_, VK_SHADER_STAGE_COMPUTE_BIT, sizeof rect, sizeof sharpness,
                            &sharpness);
         vkCmdDispatch(present_cmd_, (swapchain_extent_.width + 15) / 16, (swapchain_extent_.height + 15) / 16, 1);
+#ifndef _WIN32
+        transition(VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+        copy_overlay(image);
+        transition(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+#else
         transition(VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+#endif
     } else {
         transition(VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
         VkClearColorValue black{};
@@ -1046,6 +1121,10 @@ bool Renderer::present_image(uint32_t i, uint64_t ready, uint64_t present_id) {
         blit.dstOffsets[1] = {x + w, y + h, 1};
         vkCmdBlitImage(present_cmd_, src.image, VK_IMAGE_LAYOUT_GENERAL, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
                        &blit, VK_FILTER_LINEAR);
+#ifndef _WIN32
+        transition(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+        copy_overlay(image);
+#endif
         transition(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
     }
     VK_CHECK(vkEndCommandBuffer(present_cmd_));

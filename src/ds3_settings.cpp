@@ -33,6 +33,10 @@ struct PictureLevel {
 constexpr PictureLevel kLevels[] = {
     {"original", "As on the 3DS", "Wie auf dem 3DS", "1", "1", "1", "0"},
     {"performance", "Performance", "Leistung", "2", "2", "4", "0"},
+#ifndef _WIN32
+    // 3x is 720 lines, what its 1280x800 screen shows; more only costs speed and battery there
+    {"deck", "Steam Deck", "Steam Deck", "3", "2", "8", "0"},
+#endif
     {"quality", "Quality", "Qualit\xC3\xA4t", "4", "4", "16", "0"},
     {"best", "Best", "Beste", "6", "8", "16", "1"},
 };
@@ -90,7 +94,7 @@ bool EnsureDs3Settings(const Ds3Game& game) {
 #ifdef _WIN32
     if (std::string(l.value) != "best") continue;
 #else
-    if (std::string(l.value) != "quality") continue;  // (a Steam Deck's screen has 800 lines: 4x covers it)
+    if (std::string(l.value) != "deck") continue;
 #endif
     out << "scale=" << l.scale << "\nmsaa=" << l.msaa << "\naniso=" << l.aniso << "\ntex_filter=" << l.tex_filter
         << "\n";
@@ -118,7 +122,12 @@ std::shared_ptr<GameSettings> Ds3SettingsPages(const Ds3Game& game) {
       "Sets the resolution, smooth edges and textures together.\n"
       "As on the 3DS: the handheld's own small picture.\n"
       "Performance: twice the resolution. For weaker PCs.\n"
+#ifdef _WIN32
       "Quality (recommended): four times the resolution.\n"
+#else
+      "Steam Deck (recommended): three times the resolution, right for its screen.\n"
+      "Quality: four times the resolution.\n"
+#endif
       "Best: six times the resolution, the smoothest edges and sharper textures. For strong graphics cards.";
   preset.help_de =
       "Stellt Aufl\xC3\xB6sung, Kantengl\xC3\xA4ttung und Texturen zusammen ein.\n"

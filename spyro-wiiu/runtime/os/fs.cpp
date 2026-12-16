@@ -69,6 +69,36 @@ bool tracing() {
     return enabled;
 }
 
+#ifndef _WIN32
+// Linux tells letter case apart in file names, the console and Windows do not:
+// the name in `folder` that is `name` but for case. `name` itself if there is
+// none. The game's own folders do not change, so each is read once.
+stdfs::path any_case(const stdfs::path& folder, const std::string& name, bool keep) {
+    std::error_code error;
+    if (stdfs::exists(folder / name, error)) return folder / name;
+    const auto lower = [](std::string text) {
+        for (char& c : text) {
+            if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + 32);
+        }
+        return text;
+    };
+    using Names = std::map<std::string, std::string>; // lower case -> as it is
+    static std::mutex mutex;
+    static std::map<std::string, Names> folders;
+    std::lock_guard lock(mutex);
+    const auto [at, added] = folders.try_emplace(folder.string());
+    if (added || !keep) {
+        at->second.clear();
+        for (stdfs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error)) {
+            const std::string own = it->path().filename().string();
+            at->second.try_emplace(lower(own), own);
+        }
+    }
+    const auto found = at->second.find(lower(name));
+    return folder / (found == at->second.end() ? name : found->second);
+}
+#endif
+
 struct Resolved {
     stdfs::path host;
     bool writable = false;
@@ -109,7 +139,11 @@ bool resolve(std::string_view guest, Resolved& out) {
         return false;
     }
     for (size_t i = 2; i < parts.size(); ++i) {
+#ifdef _WIN32
         out.host /= stdfs::path(std::u8string(parts[i].begin(), parts[i].end()));
+#else
+        out.host = any_case(out.host, parts[i], !out.writable);
+#endif
     }
     // The mod's copy of a game file is read in place of the game's.
     if (volume == "content" && parts.size() > 2) {

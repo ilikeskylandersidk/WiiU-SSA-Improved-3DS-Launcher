@@ -1,0 +1,30 @@
+Skylanders for the Steam Deck
+=============================
+
+In here: the launcher, and the Wii U and 3DS games you built, with your own game
+files. It is for your own Deck: please do not share it.
+
+Put it on the Deck
+ 1. On the Deck: Steam button > Power > Switch to Desktop.
+ 2. Copy Skylanders-SteamDeck.tar to the Deck, for example with a USB stick or
+    drive. Format the stick as exFAT: FAT32 cannot hold a file this big.
+ 3. Open your Home folder, right-click the file and choose
+    Extract > Extract archive here. You get a folder called Skylanders.
+    Extract it on the Deck's own drive or an SD card formatted by the Deck.
+ 4. Open that folder, right-click Skylanders.sh and choose "Add to Steam".
+ 5. Go back to Gaming Mode. Skylanders is in your library under Non-Steam.
+
+Playing
+ - Spyro's Adventure is a card on the first screen. The 3DS games are behind R3
+   (click the right stick).
+ - The language of Spyro's Adventure: Settings (Y) > Game > Language.
+ - To open the Portal of Power in any of the games: hold View and press Menu
+   (the two small buttons beside the screen).
+
+Good to know
+ - Everything stays in this folder: games, saves, figures and settings. Keep the
+   folder when you update; deleting it deletes your saves.
+ - If it does not start: in Desktop Mode open Konsole, and type
+      bash ~/Skylanders/Skylanders.sh
+   Pass on what it says. Spyro's Adventure also writes
+   SSAPort/build/runtime/ssaport.log.

@@ -10,7 +10,7 @@ find_package(ZLIB REQUIRED)
 find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
 # Vulkan and the GLSL compiler come from the Vulkan SDK.
 find_package(Vulkan REQUIRED)
-find_library(SHADERC_LIBRARY NAMES shaderc_shared REQUIRED HINTS $ENV{VULKAN_SDK}/Lib)
+find_library(SHADERC_LIBRARY NAMES shaderc_shared shaderc REQUIRED HINTS $ENV{VULKAN_SDK}/Lib)
 
 set(GEN_DIR "" CACHE PATH "cafe-recomp output directory")
 include(${GEN_DIR}/sources.cmake)
@@ -19,8 +19,17 @@ set(RECOMP ${CMAKE_CURRENT_SOURCE_DIR}/../tools/recomp)
 
 # SDL2 reads the game controllers (DualSense and Xbox among them). Its official
 # development package is unpacked here: see README.md.
-set(SDL2_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../reference/SDL2/SDL2-2.32.10)
-find_package(SDL2 REQUIRED CONFIG PATHS ${SDL2_ROOT}/cmake NO_DEFAULT_PATH)
+if(WIN32)
+    set(SDL2_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../reference/SDL2/SDL2-2.32.10)
+    find_package(SDL2 REQUIRED CONFIG PATHS ${SDL2_ROOT}/cmake NO_DEFAULT_PATH)
+    set(HOST_SOURCES host/audio.cpp host/window.cpp host/input.cpp)
+else()
+    # Linux (the Steam Deck): SDL3 does the window, the sound and the controllers.
+    find_package(SDL3 REQUIRED CONFIG)
+    find_package(Freetype REQUIRED)
+    find_package(Threads REQUIRED)
+    set(HOST_SOURCES linux/audio.cpp linux/window.cpp linux/input.cpp linux/win32.cpp linux/gdiplus.cpp)
+endif()
 
 # AMD's surface address library (MIT), which gives the Wii U GPU's picture
 # layouts. Fetched separately: see README.md.
@@ -63,7 +72,6 @@ add_executable(ssaport
     os/stubs.cpp
     os/ax.cpp
     os/snd_user.cpp
-    host/audio.cpp
     host/picker.cpp
     os/input.cpp
     os/hid.cpp
@@ -102,8 +110,7 @@ add_executable(ssaport
     latte/disassemble.cpp
     latte/environment.cpp
     latte/translate.cpp
-    host/window.cpp
-    host/input.cpp
+    ${HOST_SOURCES}
     ${RECOMP}/src/rpx.cpp
     ${CAFE_GENERATED_SOURCES})
 # The program is named after the game. Its icon is art from the player's own
@@ -111,7 +118,7 @@ add_executable(ssaport
 # when present.
 set_target_properties(ssaport PROPERTIES OUTPUT_NAME "Skylanders Spyro's Adventure")
 set(GAME_ICON ${CMAKE_CURRENT_SOURCE_DIR}/../game/icon/spyro.ico)
-if(EXISTS ${GAME_ICON})
+if(WIN32 AND EXISTS ${GAME_ICON})
     enable_language(RC)
     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/icon.rc "1 ICON \"${GAME_ICON}\"\n")
     target_sources(ssaport PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/icon.rc)
@@ -120,8 +127,16 @@ target_include_directories(ssaport PRIVATE . include ${RECOMP}/include ${RECOMP}
 target_compile_definitions(ssaport PRIVATE _CRT_SECURE_NO_WARNINGS)
 # Vulkan enums are signed with this compiler; the renderer puts them in unsigned flags.
 target_compile_options(ssaport PRIVATE -Wno-c++11-narrowing)
-target_link_libraries(ssaport PRIVATE ZLIB::ZLIB bcrypt
-    OpenSSL::Crypto Vulkan::Vulkan ${SHADERC_LIBRARY} amd_addrlib SDL2::SDL2 comdlg32 shell32 ole32 gdiplus)
+target_link_libraries(ssaport PRIVATE ZLIB::ZLIB
+    OpenSSL::Crypto Vulkan::Vulkan ${SHADERC_LIBRARY} amd_addrlib)
+if(NOT WIN32)
+    # linux/include has the small part of windows.h the shared code uses.
+    target_include_directories(ssaport PRIVATE linux/include)
+    target_compile_options(ssaport PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/linux/include/compat.h)
+    target_link_libraries(ssaport PRIVATE SDL3::SDL3 Freetype::Freetype Threads::Threads)
+    return()
+endif()
+target_link_libraries(ssaport PRIVATE bcrypt SDL2::SDL2 comdlg32 shell32 ole32 gdiplus)
 target_link_options(ssaport PRIVATE -municode -Wl,/MAP)
 # No console window beside the game (it showed when the launcher started it).
 # The messages still go to ssaport.log, and to the terminal the program was

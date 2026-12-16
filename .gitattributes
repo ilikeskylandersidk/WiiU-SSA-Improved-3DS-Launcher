@@ -1,3 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 *.ttf binary
+
+# These run on Linux, where Windows line ends break them
+*.sh text eol=lf
+/steam-deck/** text eol=lf

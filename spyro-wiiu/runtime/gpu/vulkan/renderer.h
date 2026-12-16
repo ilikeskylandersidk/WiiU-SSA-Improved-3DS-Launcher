@@ -455,6 +455,13 @@ private:
     // Window presentation.
     VkSurfaceKHR surface_ = VK_NULL_HANDLE;
     VkSwapchainKHR swapchain_ = VK_NULL_HANDLE;
+#ifndef _WIN32
+    void copy_overlay(VkImage image);
+    bool overlay_allowed_ = false;
+    uint64_t overlay_version_ = 0, overlay_generation_ = 0;
+    Buffer overlay_buffer_;
+    std::vector<VkBufferImageCopy> overlay_parts_;
+#endif
     VkFormat swapchain_format_ = VK_FORMAT_UNDEFINED;
     VkExtent2D swapchain_extent_{};
     std::vector<VkImage> swapchain_images_;

@@ -111,8 +111,12 @@ std::vector<Setting> list(const std::filesystem::path& project) {
          "An: keine zerrissenen Bilder. Aus: etwas weniger Verzögerung.", {}},
 
         {"Game", "language", "string", "english", "Language", "Sprache",
+#ifdef _WIN32
          "Text and voices. More can be installed with languages.cmd.",
          "Text und Sprache. Weitere lassen sich mit languages.cmd installieren.", languages},
+#else // languages.cmd runs on the PC, before the Steam Deck copy is packed
+         "Text and voices.", "Text und Sprache.", languages},
+#endif
         {"Game", "game_volume", "int", "100", "Volume", "Lautstärke",
          "How loud the game is. Windows' own volume stays as it is.",
          "Wie laut das Spiel ist. Die Lautstärke von Windows bleibt.", volumes},

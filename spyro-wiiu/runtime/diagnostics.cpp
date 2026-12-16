@@ -12,10 +12,20 @@
 
 #include <cstdio>
 #include <cstdlib>
+#ifdef _WIN32
 #include <share.h>
+#else
+#include <signal.h>
+#include <ucontext.h>
+#endif
+#include <cstdarg>
 #include <filesystem>
 #include <mutex>
 #include <set>
+
+#ifndef _WIN32
+extern "C" const char __ehdr_start; // where the program is in memory (the linker's)
+#endif
 
 namespace cafe {
 namespace {
@@ -52,10 +62,13 @@ void print_backtrace(const PPCContext& ctx) {
         print_guest_state(*ctx);
     }
     std::fflush(stderr);
+#ifdef _WIN32
     TerminateProcess(GetCurrentProcess(), 1);
+#endif
     std::_Exit(1);
 }
 
+#ifdef _WIN32
 LONG WINAPI on_crash(EXCEPTION_POINTERS* info) {
     g_stop_mutex.lock();
     const EXCEPTION_RECORD& record = *info->ExceptionRecord;
@@ -70,14 +83,34 @@ LONG WINAPI on_crash(EXCEPTION_POINTERS* info) {
     }
     end_process(t_current);
 }
+#else
+void on_crash(int signal, siginfo_t* info, void* context) {
+    g_stop_mutex.lock();
+    const auto* at = static_cast<uint8_t*>(info->si_addr);
+    const auto base = guest_base();
+    if (base && at >= base && at < base + (uint64_t{1} << 32)) {
+        log("STOPPED: access to unmapped guest memory 0x%08X", static_cast<uint32_t>(at - base));
+    } else {
+        const auto pc = static_cast<ucontext_t*>(context)->uc_mcontext.gregs[REG_RIP];
+        log("STOPPED: host crash, signal %d at address %p, code at 0x%llX", signal, info->si_addr,
+            static_cast<unsigned long long>(pc) - reinterpret_cast<uintptr_t>(&__ehdr_start));
+    }
+    end_process(t_current);
+}
+#endif
 
 } // namespace
 
 void open_log() {
     wchar_t exe[MAX_PATH];
     GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    const auto file = std::filesystem::path(exe).parent_path() / "ssaport.log";
+#ifdef _WIN32
     // Others may read the log while the game runs.
-    g_log = _wfsopen((std::filesystem::path(exe).parent_path() / "ssaport.log").c_str(), L"w", _SH_DENYWR);
+    g_log = _wfsopen(file.c_str(), L"w", _SH_DENYWR);
+#else
+    g_log = _wfopen(file.c_str(), L"w");
+#endif
 }
 
 void log(const char* format, ...) {
@@ -110,7 +143,16 @@ void fatal(const char* format, ...) {
     end_process(t_current);
 }
 
-void install_fault_handler() { SetUnhandledExceptionFilter(on_crash); }
+void install_fault_handler() {
+#ifdef _WIN32
+    SetUnhandledExceptionFilter(on_crash);
+#else
+    struct sigaction action{};
+    action.sa_sigaction = on_crash;
+    action.sa_flags = SA_SIGINFO | SA_RESETHAND;
+    for (const int signal : {SIGSEGV, SIGBUS, SIGILL, SIGFPE}) sigaction(signal, &action, nullptr);
+#endif
+}
 
 } // namespace cafe
 

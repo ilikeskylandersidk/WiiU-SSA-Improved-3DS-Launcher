@@ -28,6 +28,17 @@ double now_seconds() {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+// How long the GPU may take for one submission before it counts as hung: 10 s, or SSAPORT_GPU_WAIT seconds
+// (a software Vulkan driver needs longer).
+uint64_t wait_limit_ns() {
+    static const uint64_t limit = [] {
+        const char* text = std::getenv("SSAPORT_GPU_WAIT");
+        const long seconds = text ? std::strtol(text, nullptr, 10) : 0;
+        return (seconds > 0 ? static_cast<uint64_t>(seconds) : 10u) * 1'000'000'000ull;
+    }();
+    return limit;
+}
+
 constexpr VkDeviceSize kRingSize = 256ull << 20;
 
 } // namespace
@@ -116,7 +127,7 @@ void Renderer::wait_value(uint64_t value) {
     wi.semaphoreCount = 1;
     wi.pSemaphores = &timeline_;
     wi.pValues = &value;
-    const VkResult r = vkWaitSemaphores(ctx_.device, &wi, 10'000'000'000ull);
+    const VkResult r = vkWaitSemaphores(ctx_.device, &wi, wait_limit_ns());
     if (r != VK_SUCCESS) fatal("Vulkan: the GPU did not finish a submission (%d)", static_cast<int>(r));
     wait_seconds_ += now_seconds() - begin;
     ++waits_;
@@ -162,7 +173,7 @@ void Renderer::wait_for(uint64_t value) {
     wi.semaphoreCount = 1;
     wi.pSemaphores = &timeline_;
     wi.pValues = &value;
-    const VkResult r = vkWaitSemaphores(ctx_.device, &wi, 10'000'000'000ull);
+    const VkResult r = vkWaitSemaphores(ctx_.device, &wi, wait_limit_ns());
     if (r != VK_SUCCESS) fatal("Vulkan: the GPU did not finish a submission (%d)", static_cast<int>(r));
 }
 

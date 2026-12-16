@@ -2,14 +2,17 @@
 #define NOMINMAX
 #include <windows.h>
 
+#ifdef _WIN32
 #include <objidl.h>
 #include <shlobj.h>
 #include <windowsx.h>
+#endif
 
 #include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <string>
@@ -22,8 +25,12 @@ using std::min;
 #include "cafe/input.h"
 #include "cafe/runtime.h"
 #include "host/picker.h"
+#include "host/window.h"
 #include "portal/portal.h"
 #include "portal/variants.h"
+#ifndef _WIN32
+#include "linux/overlay.h"
+#endif
 
 namespace cafe::picker {
 namespace {
@@ -131,7 +138,9 @@ struct Card {
     int shown = 0;             // the one pictured: the version last used
 };
 
+#ifdef _WIN32
 HWND g_window = nullptr, g_owner = nullptr;
+#endif
 RECT g_placed{};
 int g_tab = kSkylanders, g_element = kMagic, g_selected = 0, g_top = 0;
 std::vector<Card> g_cards;
@@ -238,16 +247,23 @@ void fill_list() {
     g_versions = false;
 }
 
+#ifdef _WIN32
 void redraw() {
     if (g_window) InvalidateRect(g_window, nullptr, FALSE);
 }
+void hide_window() { ShowWindow(g_window, SW_HIDE); }
+#else
+bool g_redraw = false; // at the end of the tick
+void redraw() { g_redraw = true; }
+void hide_window() { host::overlay::hide(host::overlay::kMenu); }
+#endif
 
 void close(bool by_player) {
     if (!g_open) return;
     g_swallow = true; // until the buttons are let go
     g_open = false;
     if (by_player && g_auto) g_dismissed = true;
-    ShowWindow(g_window, SW_HIDE);
+    hide_window();
 }
 
 void select(int index) {
@@ -325,6 +341,7 @@ void choose() {
 Gdiplus::Bitmap* picture(const std::wstring& name) {
     static const std::vector<std::filesystem::path> folders = [] {
         std::vector<std::filesystem::path> found;
+#ifdef _WIN32
         PWSTR documents = nullptr;
         if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Documents, 0, nullptr, &documents))) {
             std::error_code error;
@@ -334,6 +351,21 @@ Gdiplus::Bitmap* picture(const std::wstring& name) {
             }
         }
         CoTaskMemFree(documents);
+#else
+        // Linux: where the launcher keeps its Skylanders folder (it says so), else as it does by itself.
+        std::filesystem::path root;
+        if (const char* folder = std::getenv("SSAPORT_PICTURES")) {
+            root = folder;
+        } else if (const char* data = std::getenv("XDG_DATA_HOME"); data && *data) {
+            root = std::filesystem::path(data) / "Skylanders/Pictures";
+        } else if (const char* home = std::getenv("HOME")) {
+            root = std::filesystem::path(home) / ".local/share/Skylanders/Pictures";
+        }
+        std::error_code error;
+        for (std::filesystem::directory_iterator it(root, error), end; !error && it != end; it.increment(error)) {
+            if (it->is_directory(error)) found.push_back(it->path());
+        }
+#endif
         return found;
     }();
     static std::map<std::wstring, std::unique_ptr<Gdiplus::Bitmap>> loaded;
@@ -343,8 +375,13 @@ Gdiplus::Bitmap* picture(const std::wstring& name) {
             std::error_code error;
             const auto path = folder / name;
             if (!std::filesystem::exists(path, error)) continue;
+#ifdef _WIN32
             auto bitmap = std::make_unique<Gdiplus::Bitmap>(path.c_str());
             if (bitmap->GetLastStatus() != Gdiplus::Ok) continue;
+#else
+            auto bitmap = Gdiplus::load_picture(path.c_str());
+            if (!bitmap) continue;
+#endif
             at->second = std::move(bitmap);
             break;
         }
@@ -355,6 +392,7 @@ Gdiplus::Bitmap* picture(const std::wstring& name) {
 // ---------------------------------------------------------------- drawing
 using namespace Gdiplus;
 
+#ifdef _WIN32
 void round_path(GraphicsPath& path, const RectF& r, float radius) {
     const float d = radius * 2;
     path.AddArc(r.X, r.Y, d, d, 180, 90);
@@ -389,18 +427,42 @@ void text(Graphics& g, const std::wstring& s, const RectF& r, float size, const 
     g.DrawString(s.c_str(), -1, &font, r, &format, &brush);
 }
 
+void fill_ellipse(Graphics& g, const RectF& r, const Color& color) {
+    SolidBrush brush(color);
+    g.FillEllipse(&brush, r);
+}
+
+void draw_picture(Graphics& g, Bitmap* art, const RectF& r) { g.DrawImage(art, r); }
+
+// Only the circle in r.
+void draw_round_picture(Graphics& g, Bitmap* art, const RectF& r) {
+    GraphicsPath circle;
+    circle.AddEllipse(r);
+    const GraphicsState state = g.Save();
+    g.SetClip(&circle, CombineModeIntersect);
+    g.DrawImage(art, r);
+    g.Restore(state);
+}
+#else
+void fill_round(Graphics& g, const RectF& r, float radius, const Color& color) { g.fill_round(r, radius, color); }
+void frame_round(Graphics& g, const RectF& r, float radius, const Color& color, float width) {
+    g.frame_round(r, radius, color, width);
+}
+void text(Graphics& g, const std::wstring& s, const RectF& r, float size, const Color& color,
+          StringAlignment across = StringAlignmentCenter, bool bold = true) {
+    g.text(s, r, size, color, across, bold);
+}
+void fill_ellipse(Graphics& g, const RectF& r, const Color& color) { g.ellipse(r, color); }
+void draw_picture(Graphics& g, Bitmap* art, const RectF& r) { g.picture(*art, r, false); }
+void draw_round_picture(Graphics& g, Bitmap* art, const RectF& r) { g.picture(*art, r, true); }
+#endif
+
 void medallion(Graphics& g, const Variant& v, float x, float y, float size) {
-    SolidBrush inner(color_of(v));
-    g.FillEllipse(&inner, x, y, size, size);
+    fill_ellipse(g, RectF(x, y, size, size), color_of(v));
     Bitmap* art = picture(std::to_wstring(v.id) + L"-" + std::to_wstring(v.variant) + L".png");
     if (!art) art = picture(std::to_wstring(v.id) + L"-0.png");
     if (art) {
-        GraphicsPath circle;
-        circle.AddEllipse(x, y, size, size);
-        const GraphicsState state = g.Save();
-        g.SetClip(&circle, CombineModeIntersect);
-        g.DrawImage(art, RectF(x, y, size, size));
-        g.Restore(state);
+        draw_round_picture(g, art, RectF(x, y, size, size));
         return;
     }
     // The initials of the character, not of the version.
@@ -418,11 +480,10 @@ void element_icon(Graphics& g, int element, float x, float y, float size) {
     std::wstring name = kElements[element];
     name[0] = wchar_t(name[0] - L'A' + L'a');
     if (Bitmap* art = picture(L"element-" + name + L".png")) {
-        g.DrawImage(art, RectF(x, y, size, size));
+        draw_picture(g, art, RectF(x, y, size, size));
         return;
     }
-    SolidBrush brush(kElementColors[element]);
-    g.FillEllipse(&brush, x, y, size, size);
+    fill_ellipse(g, RectF(x, y, size, size), kElementColors[element]);
     text(g, name.substr(0, 1), RectF(x, y, size, size), size * 0.5f, Color(255, 255, 255, 255));
 }
 
@@ -461,11 +522,9 @@ void side_panel(Graphics& g, int variant) {
     if (element >= 0) element_icon(g, element, 54, 105, 48);
     text(g, element >= 0 ? kElements[element] : L"Magic Item", RectF(element >= 0 ? 112.0f : 62.0f, 97, 340, 64),
          28, Color(255, 255, 255, 255), StringAlignmentNear);
-    SolidBrush glow(Color(90, color.GetR(), color.GetG(), color.GetB())), base(Color(255, 55, 60, 100)),
-        top(Color(255, 205, 195, 240));
-    g.FillEllipse(&glow, 92.0f, 360.0f, 324.0f, 130.0f);
-    g.FillEllipse(&base, 118.0f, 388.0f, 272.0f, 100.0f);
-    g.FillEllipse(&top, 150.0f, 396.0f, 208.0f, 62.0f);
+    fill_ellipse(g, RectF(92, 360, 324, 130), Color(90, color.GetR(), color.GetG(), color.GetB()));
+    fill_ellipse(g, RectF(118, 388, 272, 100), Color(255, 55, 60, 100));
+    fill_ellipse(g, RectF(150, 396, 208, 62), Color(255, 205, 195, 240));
     medallion(g, v, 134, 192, 240);
     text(g, wide(v.name), RectF(58, 506, 392, 90), 32, Color(255, 255, 255, 255));
     if (const std::wstring& progress = progress_of(variant); !progress.empty()) {
@@ -506,8 +565,7 @@ void draw_card(Graphics& g, const Card& card, const RectF& r, bool selected) {
 }
 
 void draw_versions(Graphics& g, const Card& card) {
-    SolidBrush shade(Color(150, 10, 14, 34));
-    g.FillRectangle(&shade, RectF(490, 232, 1070, 560));
+    fill_round(g, RectF(490, 232, 1070, 560), 1, Color(150, 10, 14, 34));
     const int count = int(card.versions.size()), rows = min(count, kVersionRows);
     const RectF box(666, 246, 738, 88 + rows * 78.0f);
     fill_round(g, box, 24, Color(255, 28, 36, 80));
@@ -536,7 +594,9 @@ void draw_versions(Graphics& g, const Card& card) {
 
 void draw(Graphics& g) {
     g.Clear(Color(255, 22, 30, 68));
+#ifdef _WIN32
     g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+#endif
     frame_round(g, RectF(8, 8, kWidth - 16, kHeight - 16), 34, Color(255, 120, 175, 235), 9);
     text(g, L"PORTAL OF POWER", RectF(42, 26, 700, 56), 40, Color(255, 250, 200, 80), StringAlignmentNear);
     fill_round(g, RectF(1430, 32, 126, 42), 20, Color(255, 60, 135, 240));
@@ -578,12 +638,19 @@ void draw(Graphics& g) {
     }
     if (g_versions) draw_versions(g, g_cards[g_selected]);
     text(g,
+#ifdef _WIN32
          g_versions ? L"Cross: Place or remove      Circle: Back"
                     : L"Cross: Place or remove      Circle: Close      L2 / R2: Category      L1 / R1: Element"
                       L"      PS or touchpad: Open or close",
+#else  // a Steam Deck's own buttons
+         g_versions ? L"A: Place or remove      B: Back"
+                    : L"A: Place or remove      B: Close      L2 / R2: Category      L1 / R1: Element"
+                      L"      Both sticks: Open or close",
+#endif
          RectF(46, 836, 1500, 36), 21, Color(255, 215, 225, 245), StringAlignmentNear, false);
 }
 
+#ifdef _WIN32
 void paint(HWND window) {
     PAINTSTRUCT ps;
     const HDC dc = BeginPaint(window, &ps);
@@ -600,6 +667,7 @@ void paint(HWND window) {
     Graphics(dc).DrawImage(&buffer, 0, 0);
     EndPaint(window, &ps);
 }
+#endif
 
 void click(float x, float y) {
     if (g_versions) {
@@ -637,6 +705,7 @@ void click(float x, float y) {
     }
 }
 
+#ifdef _WIN32
 LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
     switch (message) {
     case WM_PAINT:
@@ -698,6 +767,40 @@ bool create(HWND owner) {
     return true;
 }
 
+void show_menu() {
+    position();
+    ShowWindow(g_window, SW_SHOWNOACTIVATE);
+}
+#else
+// Drawn at its size on the screen, over the middle of the game (linux/overlay.h).
+void position() {
+    uint32_t width, height;
+    host::drawable_size(width, height);
+    const float scale = min(width * 0.9f / kWidth, height * 0.9f / kHeight);
+    const int w = int(kWidth * scale), h = int(kHeight * scale);
+    const RECT wanted{(int(width) - w) / 2, (int(height) - h) / 2, w, h};
+    if (std::memcmp(&wanted, &g_placed, sizeof wanted) == 0) return;
+    g_placed = wanted;
+    redraw();
+}
+
+void paint() {
+    g_redraw = false;
+    Bitmap picture;
+    picture.width = max(int(g_placed.right), 1);
+    picture.height = max(int(g_placed.bottom), 1);
+    picture.rgba.resize(size_t(picture.width) * picture.height * 4);
+    const float scale = picture.width / kWidth;
+    Graphics g(picture, scale);
+    draw(g);
+    host::overlay::show(host::overlay::kMenu, {g_placed.left, g_placed.top, picture.width, picture.height,
+                                               int(38 * scale), std::move(picture.rgba)});
+}
+
+void show_menu() { position(); }
+bool create(HWND) { return true; }
+#endif
+
 void open(bool by_itself) {
     g_auto = by_itself;
     log("picker: opened %s", by_itself ? "by itself" : "by a button");
@@ -708,8 +811,7 @@ void open(bool by_itself) {
     fill_list();
     g_open = true;
     g_placed = {};
-    position();
-    ShowWindow(g_window, SW_SHOWNOACTIVATE);
+    show_menu();
     redraw();
 }
 
@@ -739,7 +841,23 @@ bool take_input(uint32_t hold, float stick_x, float stick_y) {
            (options().quick_swap && (hold & kQuickSwap) == kQuickSwap);
 }
 
-void tick(HWND__* game_window) {
+#ifndef _WIN32
+void mouse_down(float x, float y) {
+    if (!g_open || g_placed.right <= 0) return;
+    const float scale = g_placed.right / kWidth;
+    const float at_x = (x - g_placed.left) / scale, at_y = (y - g_placed.top) / scale;
+    if (at_x >= 0 && at_y >= 0 && at_x < kWidth && at_y < kHeight) click(at_x, at_y);
+}
+
+void mouse_wheel(float up) {
+    if (!g_open || up == 0) return;
+    if (g_versions) select_version(g_version + (up > 0 ? -1 : 1));
+    else select(g_selected + (up > 0 ? -kColumns : kColumns));
+}
+#endif
+
+namespace {
+void update(HWND game_window) {
     static const bool ready = create(game_window);
     if (!ready) return;
 
@@ -810,6 +928,14 @@ void tick(HWND__* game_window) {
     else if (pressed & vpad::kRight) select(g_selected + 1);
     else if (pressed & vpad::kUp) select(g_selected - kColumns);
     else if (pressed & vpad::kDown) select(g_selected + kColumns);
+}
+} // namespace
+
+void tick(HWND__* game_window) {
+    update(game_window);
+#ifndef _WIN32
+    if (g_open && g_redraw) paint();
+#endif
 }
 
 } // namespace cafe::picker

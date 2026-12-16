@@ -157,6 +157,7 @@ void init_data_imports() {
 
 } // namespace
 
+#ifdef _WIN32
 // The program has no console window of its own. Started from a terminal or a
 // script, its messages go there (unless they are already redirected).
 void use_parent_console() {
@@ -170,6 +171,9 @@ void use_parent_console() {
     if (out) freopen_s(&stream, "CONOUT$", "w", stdout);
     if (err) freopen_s(&stream, "CONOUT$", "w", stderr);
 }
+#else
+void use_parent_console() {}
+#endif
 
 // The first time the game keeps its figures somewhere else (the launcher's
 // figures folder), the ones it had in the project folder are copied there, so
@@ -306,3 +310,16 @@ int wmain(int argc, wchar_t** argv) {
     log("the game's main thread ended with %d", result);
     return result;
 }
+
+#ifndef _WIN32
+int main(int argc, char** argv) {
+    std::vector<std::wstring> arguments;
+    for (int i = 0; i < argc; ++i) arguments.push_back(std::filesystem::path(argv[i]).wstring());
+    std::vector<wchar_t*> pointers;
+    for (std::wstring& argument : arguments) pointers.push_back(argument.data());
+    pointers.push_back(nullptr);
+    const int result = wmain(argc, pointers.data());
+    std::fflush(nullptr);
+    std::_Exit(result); // some of the game's threads may still be running
+}
+#endif

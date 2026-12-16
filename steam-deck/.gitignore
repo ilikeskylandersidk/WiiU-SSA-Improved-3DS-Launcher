@@ -1,0 +1,6 @@
+# Downloaded, built and packed files. A packed copy holds game files: NEVER commit it.
+/linux/
+/build/
+/out/
+*.tar
+*.part
