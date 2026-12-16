@@ -1,3 +1,8 @@
+# THIS PROJECT WAS FULLY MADE BY CLAUDE AI
+
+All of the changes in this version were written by Claude, an AI made by Anthropic. The launcher it is based on, the
+artwork and the translation mod are other people's work; see [Credits](#credits).
+
 <div align="center">
 
 <img src=".github/images/banner.png" alt="Skylanders: Core of Light" width="100%">
@@ -134,7 +139,8 @@ How the rest of the launcher works (figures, saves, profiles, achievements, cont
 - Figure save data builds on public research, among others **[SkyReader](https://github.com/reedstrm/SkyReader)**.
   Reading Xbox discs follows [extract-xiso](https://github.com/XboxDev/extract-xiso) and [Xenia](https://xenia.jp).
 
-Most of the changes here were written with [Claude](https://claude.ai), an AI, as was most of the original.
+The changes in this version were fully made by [Claude](https://claude.ai), an AI. tsapZ says almost all of the original's
+code was too.
 
 ## License
 
