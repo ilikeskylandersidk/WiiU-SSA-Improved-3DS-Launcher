@@ -30,7 +30,7 @@ artwork and the translation mod are other people's work; see [Credits](#credits)
 
 <img src=".github/images/banner.png" alt="Skylanders: Core of Light" width="100%">
 
-# WiiU SSA Edition
+# WiiU SSA + Improved 3DS Launcher
 
 **A changed version of [Skylanders: Core of Light](https://github.com/tsapZ/SkylandersCoreOfLight) by tsapZ.**<br>
 Spyro's Adventure runs from the **Wii U** game, and the five 3DS games get a settings screen of their own.
@@ -128,8 +128,8 @@ There is no ready-made download yet. You need Windows 10 or 11, Git, CMake, Ninj
 Tools with C++. In the **x64 Native Tools Command Prompt**:
 
 ```
-git clone --recursive https://github.com/ilikeskylandersidk/WiiU-SSA-Edition.git
-cd WiiU-SSA-Edition
+git clone --recursive https://github.com/ilikeskylandersidk/WiiU-SSA-Improved-3DS-Launcher.git
+cd WiiU-SSA-Improved-3DS-Launcher
 cmake --preset release
 cmake --build --preset release
 ```
