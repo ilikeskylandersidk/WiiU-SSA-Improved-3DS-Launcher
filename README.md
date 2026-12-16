@@ -7,7 +7,7 @@ artwork and the translation mod are other people's work; see [Credits](#credits)
 
 <div align="center">
 
-<img src=".github/images/gallery/slideshow.webp" alt="A slideshow of the three pictures below" width="100%">
+<img src=".github/images/gallery/slideshow-portal.webp" alt="A slideshow of the three pictures below" width="100%">
 
 <table>
 <tr>
