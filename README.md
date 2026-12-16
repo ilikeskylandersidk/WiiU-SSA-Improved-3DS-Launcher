@@ -7,18 +7,24 @@ artwork and the translation mod are other people's work; see [Credits](#credits)
 
 <div align="center">
 
-<img src=".github/images/gallery/slideshow.webp" alt="A slideshow of the three games below" width="100%">
+<img src=".github/images/gallery/slideshow.webp" alt="A slideshow of the four pictures below" width="100%">
 
 <table>
 <tr>
-<td width="33%"><a href=".github/images/gallery/spyros-adventure-wiiu.jpg"><img src=".github/images/gallery/spyros-adventure-wiiu.jpg" alt="Cynder in Spyro's Adventure, the Wii U game"></a></td>
-<td width="33%"><a href=".github/images/gallery/spyros-adventure-3ds.jpg"><img src=".github/images/gallery/spyros-adventure-3ds.jpg" alt="Cynder in Spyro's Adventure, the 3DS game"></a></td>
-<td width="33%"><a href=".github/images/gallery/giants-3ds.jpg"><img src=".github/images/gallery/giants-3ds.jpg" alt="Giants, the 3DS game"></a></td>
+<td width="50%"><a href=".github/images/gallery/spyros-adventure-wiiu.jpg"><img src=".github/images/gallery/spyros-adventure-wiiu.jpg" alt="Cynder in Spyro's Adventure, the Wii U game"></a></td>
+<td width="50%"><a href=".github/images/gallery/spyros-adventure-3ds.jpg"><img src=".github/images/gallery/spyros-adventure-3ds.jpg" alt="Cynder in Spyro's Adventure, the 3DS game"></a></td>
 </tr>
 <tr>
 <td align="center"><sub>Spyro's Adventure (Wii U)</sub></td>
 <td align="center"><sub>Spyro's Adventure (3DS)</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href=".github/images/gallery/giants-3ds.jpg"><img src=".github/images/gallery/giants-3ds.jpg" alt="Ninjini in Giants, the 3DS game"></a></td>
+<td width="50%"><a href=".github/images/gallery/portal-menu-3ds.jpg"><img src=".github/images/gallery/portal-menu-3ds.jpg" alt="The 3DS portal menu in Giants, with a card for each Skylander"></a></td>
+</tr>
+<tr>
 <td align="center"><sub>Giants (3DS)</sub></td>
+<td align="center"><sub>The new portal menu in the 3DS games</sub></td>
 </tr>
 </table>
 
