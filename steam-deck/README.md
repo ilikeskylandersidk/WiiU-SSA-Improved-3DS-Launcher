@@ -6,7 +6,8 @@ Windows layer (Proton) and no emulator is used.
 **There is no ready-made download.** The finished games contain parts of the original games, so you build them on your
 Windows PC from your own copies and then copy one file to your Deck. **Never share or upload that file.**
 
-It has been started on a Steam Deck OLED. Speed has not been measured for every game, so expect to adjust the settings.
+I play it on a Steam Deck OLED. Spyro's Adventure (Wii U) and the 3DS games run great there with the
+[recommended settings](#recommended-graphics-settings) below.
 
 ## What you need
 
@@ -81,13 +82,14 @@ Cross is **A**, Circle is **B**, Square is **X** and Triangle is **Y**.
 
 ## Recommended graphics settings
 
-The Deck's screen has 1280x800 pixels, so the highest settings mostly cost speed and battery there. The first two rows
-are already set when you pack the games.
+These are the settings I use on my Steam Deck OLED, and Spyro's Adventure and the 3DS games run great with them. They are
+the defaults: a new copy starts with them, so you don't have to change anything for those games. The Deck's screen has
+1280x800 pixels, so higher settings mostly cost speed and battery.
 
 | Games | Settings |
 |---|---|
-| Spyro's Adventure | Resolution **1x**, 3D world **Sharper**, Sharpening **A little**, **60 fps** |
-| 3DS games | the **Steam Deck** picture preset (3x resolution), **60 fps** |
+| Spyro's Adventure | Resolution **1x**, 3D world **Sharper**, Sharpening **A little**, Texture filtering **16x**, **60 fps** |
+| 3DS games | the **Steam Deck** picture preset (3x resolution, 2x edge smoothing, 8x texture filtering), **60 fps** |
 | The other console games | if one is slow, try the **Performance** preset and **Native Vulkan** under *Graphics interface*, then restart the game |
 
 On a Steam Deck OLED, also open the **...** menu > **Performance** and set the **Frame Limit** to 60.
