@@ -64,6 +64,7 @@ The 3DS games still need your own **European** copies, as in the original.
   games normally show Xbox buttons.
 - **A settings screen for the 3DS games:** picture, layout, controls, sound and portal, before you start them.
 - **A proper portal menu in the 3DS games,** for builds made with the changes in [`3ds`](3ds/README.md).
+- **A Steam Deck version** of the launcher, Spyro's Adventure and the 3DS games. See [Steam Deck](#steam-deck).
 - **This copy does not update itself,** because an official update would replace the changes. The other games still
   get their updates from tsapZ.
 
@@ -127,6 +128,17 @@ save more space, but you need it again if you want to change the languages later
 
 **Russian is optional too, and has not been fully tested.** Some lines have no Russian text or voice, so there may be
 missing translations and audio, which stay in English. It also needs files from your own PS3 copy of the game.
+
+## Steam Deck
+
+The launcher, Spyro's Adventure (Wii U) and the 3DS games can also run on a **Steam Deck**, without Proton or an
+emulator. The [Steam Deck guide](steam-deck/README.md) has every step, from building it on your Windows PC to adding it
+to Steam, as well as the controls and the graphics settings I recommend.
+
+There is no ready-made download for the Deck either, because the finished games contain parts of the original games. You
+build it from your own copies, and the result is for your own Deck only.
+
+To open the Portal of Power on the Deck, hold **View** and press **Menu** (the two small buttons beside the screen).
 
 ## Building
 

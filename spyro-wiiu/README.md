@@ -1,5 +1,7 @@
 # Spyro's Adventure (Wii U) for Windows
 
+For the Steam Deck, build this first and then follow the [Steam Deck guide](../steam-deck/README.md).
+
 A PC port of the Wii U version of Skylanders: Spyro's Adventure. Tools in this folder translate the program in **your
 own copy** of the game into a Windows program. Nothing of the game is included, and the finished program must not be
 shared, because it holds the game's code.
